@@ -102,8 +102,16 @@ body.nbv main{max-width:none;padding:0 0 40px;background:light-dark(#e9ecf1,#0b1
 .tool.txt{gap:4px}.tool.txt span{font-size:13px}
 .tool.sm{min-height:32px;min-width:0;padding:0 10px;font-size:13px}
 .dock .qcard{margin-top:8px;padding:12px 16px;max-height:34vh;overflow:auto;border-radius:14px;background:var(--bg)}
-.dock .qcard.min{max-height:none}
-.qcard.min .qbody{display:none}
+.qmodes{display:inline-flex;gap:2px;background:light-dark(#eef1f7,#1b2340);border-radius:10px;padding:2px}
+.qmodes .tool.sm{border:0;background:transparent;min-height:30px}
+.qmodes .tool.sm[aria-pressed=true]{background:var(--bg);box-shadow:0 1px 2px #0000002a;color:var(--ink)}
+.dock.q-min .qcard{max-height:none}
+.dock.q-min .qbody{display:none}
+.dock.q-ghost .qcard{position:absolute;top:100%;inset-inline:10px;margin-top:4px;max-height:none;overflow:visible;background:light-dark(#ffffff4d,#0b10204d);border-color:light-dark(#9fb0d455,#ffffff22);box-shadow:none;pointer-events:none}
+.dock.q-ghost .qcard .qmodes{pointer-events:auto;background:light-dark(#eef1f7e6,#1b2340e6)}
+.dock.q-ghost .qcard .qact,.dock.q-ghost .qcard .tag{display:none}
+.dock.q-ghost .qcard .qtext,.dock.q-ghost .qcard h2,.dock.q-ghost .qcard .defs,.dock.q-ghost .qcard .hint,.dock.q-ghost .qcard .sol{text-shadow:0 0 3px light-dark(#fff,#000),0 0 1px light-dark(#fff,#000)}
+.dock.q-ghost .qcard .hint,.dock.q-ghost .qcard .sol,.dock.q-ghost .qcard .defs{background:transparent}
 .qcard .qhead h2{font-size:clamp(17px,2.2vw,22px)}
 .qtags{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
 .tag.sc.ok{background:light-dark(#e3f5ea,#13301f);color:var(--green)}.tag.sc.mid{color:#c27c0e}.tag.sc.bad{background:light-dark(#fde8e8,#4a1f2a);color:var(--red)}
@@ -115,6 +123,8 @@ body.nbv main{max-width:none;padding:0 0 40px;background:light-dark(#e9ecf1,#0b1
 .page .pc.penonly{touch-action:pan-y}
 .page .po{position:absolute;top:0;left:0;width:100%;pointer-events:none}
 .pno{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);font-size:12px;color:#9aa3b8;pointer-events:none}
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:#16181dE6;color:#fff;font:600 16px Assistant,sans-serif;padding:8px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:.18s;z-index:50}
+#toast.on{opacity:1;transform:translate(-50%,0)}
 .addpage{display:block;margin:16px auto 0;border:2px dashed light-dark(#b9c2d6,#3a4466);background:transparent;color:var(--mut);border-radius:12px;padding:14px 28px;font:600 16px Assistant,sans-serif;min-height:52px;cursor:pointer}
 .desk .submit,.desk .ups,.desk #fbx{padding:0 4px}
 .qcard .qact .btn{min-height:38px;padding:6px 14px;font-size:15px}
@@ -218,7 +228,7 @@ const isoP=t=>{if(!/[A-Za-z0-9∅𝒫ℕℝℤ𝓕⟨⟩∀∃λ∘⊆⊇∈∉�
 const iso=h=>h.replace(/[^֐-׿\n]+/g,r=>r.split(/([.,:]\s+)/).map((x,i)=>i%2?x:isoP(x)).join(''));
 const mx=s=>esc(s).replace(/\$([^$]+)\$/g,(_,m)=>'<span class="m" dir="ltr">'+ss(m)+'</span>').replace(/\n/g,'<br>');
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const S={view:'t1',topic:1,qid:'1.1',pages:{},up:{},att:ls.get('bd1-att',[]),penOnly:false,penSeen:false,tool:'pen',color:'#1d3fb8',width:ls.get('bd1-w',2.6),qmin:ls.get('bd1-qmin',false),exam:ls.get('bd1-exam',null),fb:{},showH:{},showS:{},showD:{},busy:false,msg:{},big:ls.get('bd1-big',false),lastTap:0,bot:undefined,selfOpen:{},chk:{}};
+const S={view:'t1',topic:1,qid:'1.1',pages:{},up:{},att:ls.get('bd1-att',[]),penOnly:false,penSeen:false,tool:'pen',color:'#1d3fb8',width:ls.get('bd1-w',2.6),qmode:ls.get('bd1-qmode',ls.get('bd1-qmin',false)?'min':'full'),exam:ls.get('bd1-exam',null),fb:{},showH:{},showS:{},showD:{},busy:false,msg:{},big:ls.get('bd1-big',false),lastTap:0,bot:undefined,selfOpen:{},chk:{}};
 const capS=Promise.resolve(null),capD=Promise.resolve(null);
 capS.then(x=>{S.bot=!!x;if(!S.bot){const sb=$('#sub');if(sb)sb.textContent='כותבים בעט על הדף, ובודקים מול המחוון של הבודק'}if(drawing)S.needR=1;else render()});
 const baseId=k=>k.replace(/^x-/,'');
@@ -254,12 +264,12 @@ function render(){
   const examBar=ex?`<div class="submit exbar">${S.exam.done?`<b>${esc(S.exam.name||'בוחן')}: ${examTotal()}/${examMax()}</b> <button class="btn" data-a="newexam">לרשימת הבחנים</button>`:(S.bot?`<button class="btn red" data-a="gradeexam" ${S.busy?'disabled':''}>סיימתי – הגש את כל הבוחן</button><span class="status">${esc(S.exam.name||'')} · בלי רמזים, הגדרות ופתרונות עד ההגשה.</span>`:`<button class="btn red" data-a="endexam">סיימתי – סיים את הבוחן</button><span class="status">${esc(S.exam.name||'')} · אחרי הסיום בודקים כל שאלה מול המחוון.</span>`)}</div>`:'';
   const sc=scoreOf(key);
   $('#main').innerHTML=`<div class="nb">${examBar}
-  <div class="dock" id="dock">
+  <div class="dock q-${S.qmode}" id="dock">
     <div class="qbar"><button class="tool nav" data-a="qprev" ${idx<=0?'disabled':''} aria-label="שאלה קודמת">› <span>הקודמת</span></button>
       <select id="qsel" aria-label="בחר שאלה">${opts}</select>
       <button class="tool nav" data-a="qnext" ${idx>=ids.length-1?'disabled':''} aria-label="שאלה הבאה"><span>הבאה</span> ‹</button></div>
     <div class="toolbar" id="tb"></div>
-    <article class="qcard ${S.qmin?'min':''}"><div class="qhead"><h2>${ex?'שאלה '+(idx+1):'שאלה '+q.id} · ${mx(q.tt)}</h2><span class="qtags"><span class="tag ${q.k==='צ׳אטבוט'?'bot':''}">${esc(q.k)}</span><span class="tag">${ptsOf(key)} נק׳</span>${sc?`<span class="tag sc ${scls(S.fb[key]?S.fb[key].score/S.fb[key].max:best(q.id))}">${sc}</span>`:''}<button class="tool sm" data-a="qmin" aria-expanded="${!S.qmin}">${S.qmin?'הצג שאלה':'הקטן'}</button></span></div>
+    <article class="qcard"><div class="qhead"><h2>${ex?'שאלה '+(idx+1):'שאלה '+q.id} · ${mx(q.tt)}</h2><span class="qtags"><span class="tag ${q.k==='צ׳אטבוט'?'bot':''}">${esc(q.k)}</span><span class="tag">${ptsOf(key)} נק׳</span>${sc?`<span class="tag sc ${scls(S.fb[key]?S.fb[key].score/S.fb[key].max:best(q.id))}">${sc}</span>`:''}<span class="qmodes" role="group" aria-label="תצוגת השאלה">${[['full','רגיל'],['ghost','שקוף'],['min','למעלה']].map(([m,n])=>`<button class="tool sm" data-a="qm" data-m="${m}" aria-pressed="${S.qmode===m}">${n}</button>`).join('')}</span></span></div>
       <div class="qbody"><div class="qtext">${mx(q.q)}</div>
       ${ex&&!S.exam.done?'':`<div class="qact"><button class="btn" data-a="hint">${S.showH[key]?'הסתר רמז':'רמז'}</button><button class="btn" data-a="sol">${S.showS[key]?'הסתר פתרון':S.showS[key+'?']?'בטוח? לחץ שוב':'הצג פתרון'}</button>${(q.d||[]).length?`<button class="btn" data-a="defs">${S.showD[key]?'הסתר הגדרות':'הגדרות לשאלה'}</button>`:''}</div>`}
       ${S.showD[key]&&!(ex&&!S.exam.done)?`<div class="defs">${(q.d||[]).filter(d=>DEFS[d]).map(d=>`<p><b>${esc(DEFS[d][0])}:</b> ${ss(iso(esc(DEFS[d][1])))}</p>`).join('')}</div>`:''}
@@ -342,6 +352,19 @@ function liveTail(e){const d=drawing;if(!d)return;const o=PGS[d.pi].ctxo;o.clear
   const pts=[n===1?p[0]:MP(p[n-1],p[n]),p[n]];
   try{const pr=e&&e.getPredictedEvents?e.getPredictedEvents():[];for(const ev of pr.slice(0,3))pts.push([(ev.clientX-d.r.left)/W,(ev.clientY-d.r.top)/W,p[n][2]])}catch(_){}
   o.save();styleCtx(o,d);o.lineWidth=wid(d,p[n][2],W);o.beginPath();o.moveTo(pts[0][0]*W,pts[0][1]*W);for(let i=1;i<pts.length;i++)o.lineTo(pts[i][0]*W,pts[i][1]*W);o.stroke();o.restore()}
+let lastTap=null;
+function paperTap(st,pi,t0,pt){
+  if(pt!=='pen'){lastTap=null;return false}
+  const now=performance.now(),xs=st.p.map(q=>q[0]),ys=st.p.map(q=>q[1]);
+  const ext=Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys))*W;
+  if(now-t0>260||ext>5){lastTap=null;return false}
+  const q=st.p[0],L=lastTap,list=pg().list[pi].s;
+  if(L&&L.pi===pi&&now-L.t<420&&Math.hypot((q[0]-L.x)*W,(q[1]-L.y)*W)<9&&list[list.length-2]===L.st){
+    list.splice(list.length-2,2);lastTap=null;redrawPage(pi);saveDraft();
+    S.tool=S.tool==='eraser'?'pen':'eraser';renderTools();toast(S.tool==='eraser'?'מחק':'עט');return true}
+  lastTap={t:now,x:q[0],y:q[1],pi,st};return false}
+function toast(t){let el=$('#toast');if(!el){el=document.createElement('div');el.id='toast';el.setAttribute('role','status');document.body.appendChild(el)}
+  el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),900)}
 function setupPages(){
   const box=$('#pages');if(!box)return;const P=pg();if(P.i>=P.list.length)P.i=P.list.length-1;
   box.innerHTML=P.list.map((_,i)=>`<div class="page" data-i="${i}"><canvas class="pc" aria-label="דף כתיבה ${i+1}"></canvas><canvas class="po" aria-hidden="true"></canvas><span class="pno">${i+1}</span></div>`).join('');
@@ -357,14 +380,14 @@ function setupPages(){
       if(drawing)return;
       e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}
       document.body.classList.add('inking');const sel=window.getSelection&&window.getSelection();if(sel&&sel.removeAllRanges)sel.removeAllRanges();
-      const P=pg();P.i=pi;const r=cv.getBoundingClientRect();drawing={pi,id:e.pointerId,c:S.color,w:S.width,e:S.tool==='eraser'||penErase(e),p:[[(e.clientX-r.left)/W,(e.clientY-r.top)/W,prs(e)]],r};
+      const P=pg();P.i=pi;const r=cv.getBoundingClientRect();drawing={pi,id:e.pointerId,c:S.color,w:S.width,e:S.tool==='eraser'||penErase(e),p:[[(e.clientX-r.left)/W,(e.clientY-r.top)/W,prs(e)]],r,t0:performance.now(),pt:e.pointerType};
       U.ctx.save();styleCtx(U.ctx,drawing);dot(U.ctx,drawing,W);U.ctx.restore()},{passive:false});
     cv.addEventListener('pointermove',e=>{
       if(!drawing||e.pointerId!==drawing.id||drawing.pi!==pi)return;e.preventDefault();if(e.pointerType==='pen')lastPen=Date.now();const r=drawing.r;const evs=(e.getCoalescedEvents&&e.getCoalescedEvents())||[];
       U.ctx.save();styleCtx(U.ctx,drawing);
       for(const ev of (evs.length?evs:[e])){const x=(ev.clientX-r.left)/W,y=(ev.clientY-r.top)/W,last=drawing.p[drawing.p.length-1];if(Math.abs(x-last[0])+Math.abs(y-last[1])<0.0006)continue;drawing.p.push([x,y,prs(ev)]);const n=drawing.p.length-1;if(n>=2)seg(U.ctx,drawing,W,n-1)}
       U.ctx.restore();liveTail(e)},{passive:false});
-    const end=e=>{if(!drawing||(e&&e.pointerId!==drawing.id))return;if(e&&e.pointerType==='pen')lastPen=Date.now();document.body.classList.remove('inking');const st=drawing;drawing=null;const V=PGS[st.pi];delete st.r;delete st.id;const spi=st.pi;delete st.pi;V.ctxo.clearRect(0,0,W,H);V.ctx.save();styleCtx(V.ctx,st);tail(V.ctx,st,W);V.ctx.restore();st.p=st.p.map(q=>[+q[0].toFixed(4),+q[1].toFixed(4),+q[2].toFixed(2)]);const P=pg();P.i=spi;P.list[spi].s.push(st);P.list[spi].r=[];saveDraft();if(S.needR){S.needR=0;render()}};
+    const end=e=>{if(!drawing||(e&&e.pointerId!==drawing.id))return;if(e&&e.pointerType==='pen')lastPen=Date.now();document.body.classList.remove('inking');const st=drawing;drawing=null;const V=PGS[st.pi];delete st.r;delete st.id;const spi=st.pi;delete st.pi;const t0=st.t0,pt=st.pt;delete st.t0;delete st.pt;V.ctxo.clearRect(0,0,W,H);V.ctx.save();styleCtx(V.ctx,st);tail(V.ctx,st,W);V.ctx.restore();st.p=st.p.map(q=>[+q[0].toFixed(4),+q[1].toFixed(4),+q[2].toFixed(2)]);const P=pg();P.i=spi;P.list[spi].s.push(st);P.list[spi].r=[];if(paperTap(st,spi,t0,pt))return;saveDraft();if(S.needR){S.needR=0;render()}};
     cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end)});
   sizePages();
 }
@@ -501,14 +524,19 @@ ${GROUP?'':`<h3>לוח הזמנים שלך</h3>
 <h3>כתיבה פורמלית – מה הבודק מחפש</h3>
 <ul class="plain"><li>״לכל״ → מתחילים ב״יהי x…״. ״קיים״ → מציגים עד מפורש ובודקים אותו.</li><li>שוויון קבוצות → שתי הכלות, או שרשרת ⟺ רק אם כל מעבר הפיך.</li><li>כל מעבר עם סיבה: ״מהגדרת…״, ״לפי ההנחה…״, ״מטרנזיטיביות…״.</li><li>אינדוקציה: P(n), בסיס, צעד, ״לפי ה.א.״ במקום שמשתמשים, משפט סיכום.</li><li>הפרכה: דוגמה קונקרטית + בדיקה ששני הצדדים באמת שונים.</li><li>למדא: לפני כל β – לבדוק שהארגומנט בתחום. לכידה? קודם α.</li><li>צ׳אטבוט: ״המעבר הראשון שאינו מוצדק הוא (k), כי…״ + דוגמה.</li></ul>
 <h3>איך לכתוב כאן</h3>
-<ul class="plain"><li>באייפד/טאבלט עם עט: ״רק עט״ נדלק לבד – האצבע גוללת, רק העט כותב.</li><li>מחק מהיר: שתי לחיצות מהירות על כפתור העט בסרגל (ושוב שתי לחיצות על ״מחק״ לחזור לעט), או הכפתור שעל העט / הצד האחורי של העט אם יש לו. במקלדת: E.</li><li>״דף גדול״ מסתיר את רשימת השאלות ונותן דף כתיבה רחב יותר.</li><li>באייפד עם Apple Pencil: כותבים בעיפרון, וגוללים באצבע על הדף. אפשר להניח את כף היד על המסך בזמן הכתיבה.</li><li>מעדיף נייר? כותב על דף, ״צילום דף״, ומגיש.</li><li>הטיוטה והציונים נשמרים לבד בדפדפן הזה.</li><li>״בדיקה עצמית״: משווים לפתרון הרשמי ומסמנים לפי המחוון מה באמת כתוב אצלך – הציון והחוסרים נכנסים ל״נקודות חלשות״.</li></ul></section>`}
+<ul class="plain"><li>באייפד/טאבלט עם עט: ״רק עט״ נדלק לבד – האצבע גוללת, רק העט כותב.</li><li>מחק מהיר: שתי נקישות מהירות עם קצה העט על הדף (באותה נקודה) מחליפות בין עט למחק – הנקישות לא נשארות על הדף. אפשר גם שתי לחיצות על כפתור העט בסרגל, או הכפתור שעל העט / הצד האחורי של העט אם יש לו. במקלדת: E.</li><li>הנקישה הכפולה על גוף ה־Apple Pencil עצמו עובדת רק באפליקציות מותקנות (כמו GoodNotes) ולא באתרים – לכן כאן נוקשים עם הקצה על הדף.</li><li>״דף גדול״ מסתיר את רשימת השאלות ונותן דף כתיבה רחב יותר.</li><li>באייפד עם Apple Pencil: כותבים בעיפרון, וגוללים באצבע על הדף. אפשר להניח את כף היד על המסך בזמן הכתיבה.</li><li>מעדיף נייר? כותב על דף, ״צילום דף״, ומגיש.</li><li>הטיוטה והציונים נשמרים לבד בדפדפן הזה.</li><li>״בדיקה עצמית״: משווים לפתרון הרשמי ומסמנים לפי המחוון מה באמת כתוב אצלך – הציון והחוסרים נכנסים ל״נקודות חלשות״.</li></ul></section>`}
 /* ---------- events ---------- */
+function toolTap(a,c){const now=Date.now(),dbl=now-(S.lastTap||0)<500&&S.lastA===a+(c||'');
+  if(a==='pen'){if(dbl&&S.tool==='pen'&&S.color===c){S.tool='eraser';S.lastTap=0;toast('מחק')}else{S.tool='pen';S.color=c;S.lastTap=now}}
+  else{if(dbl&&S.tool==='eraser'){S.tool='pen';S.lastTap=0;toast('עט')}else{S.tool='eraser';S.lastTap=now}}
+  S.lastA=a+(c||'');renderTools()}
+document.addEventListener('pointerup',e=>{const b=e.target.closest&&e.target.closest('#tb [data-a="pen"],#tb [data-a="eraser"]');if(!b||e.button>0)return;toolTap(b.dataset.a,b.dataset.c)});
+document.addEventListener('touchend',e=>{if(e.target.closest&&e.target.closest('#tb [data-a="pen"],#tb [data-a="eraser"]'))e.preventDefault()},{passive:false});
 document.addEventListener('click',async e=>{
   const tb=e.target.closest('.tab');if(tb){S.view=tb.dataset.v;if(S.view[0]==='t'){S.topic=+S.view.slice(1);S.qid=Q.find(q=>q.t===S.topic).id}if(S.view==='exam'&&S.exam)S.qid='x-'+S.exam.ids[0];render();window.scrollTo(0,0);return}
   const qi=e.target.closest('.qi');if(qi){S.qid=qi.dataset.q;render();return}
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,k=S.qid,c=cur&&S.qid?cur():null;
-  if(a==='pen'){const now=Date.now();if(S.tool==='pen'&&S.color===b.dataset.c&&now-S.lastTap<450){S.tool='eraser';S.lastTap=0}else{S.tool='pen';S.color=b.dataset.c;S.lastTap=now}renderTools()}
-  else if(a==='eraser'){const now=Date.now();if(S.tool==='eraser'&&now-S.lastTap<450){S.tool='pen';S.lastTap=0}else{S.tool='eraser';S.lastTap=now}renderTools()}
+  if(a==='pen'||a==='eraser'){if(e.detail===0)toolTap(a,b.dataset.c)}
   else if(a==='qprev'||a==='qnext'){const ids=listIds(),i=ids.indexOf(k)+(a==='qnext'?1:-1);if(i>=0&&i<ids.length){S.qid=ids[i];render();window.scrollTo(0,0)}}
   else if(a==='big'){S.big=!S.big;ls.set('bd1-big',S.big);render()}
   else if(a==='w'){S.width=+b.dataset.w||2.6;ls.set('bd1-w',S.width);renderTools()}
@@ -517,7 +545,7 @@ document.addEventListener('click',async e=>{
   else if(a==='clear'){if(S.clr){c.s.push({clr:1});c.r=[];S.clr=0;redraw();saveDraft();renderTools()}else{S.clr=1;renderTools();setTimeout(()=>{S.clr=0;if($('#tb'))renderTools()},3000)}}
   else if(a==='penonly'){S.penOnly=!S.penOnly;PGS.forEach(u=>u.cv.classList.toggle('penonly',S.penOnly));renderTools()}
   else if(a==='add'){const P=pg();P.list.push({s:[],r:[]});P.i=P.list.length-1;saveDraft();setupPages();const last=PGS[PGS.length-1];if(last)last.el.scrollIntoView({behavior:'smooth',block:'start'})}
-  else if(a==='qmin'){S.qmin=!S.qmin;ls.set('bd1-qmin',S.qmin);render()}
+  else if(a==='qm'){S.qmode=b.dataset.m;ls.set('bd1-qmode',S.qmode);const d=$('#dock');if(d){d.className='dock q-'+S.qmode;d.querySelectorAll('[data-a=qm]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===S.qmode))}}
   else if(a==='prev'||a==='next'){const P=pg();P.i=Math.max(0,Math.min(P.list.length-1,P.i+(a==='next'?1:-1)));redraw();renderTools()}
   else if(a==='upload'){$('#file').click()}
   else if(a==='rmup'){const u=S.up[k]||[];const f=u.splice(+b.dataset.i,1)[0];if(f)URL.revokeObjectURL(f.url);renderUps()}
