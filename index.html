@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="בדידה 1">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>מחברת בדידה 1</title>
 <meta name="description" content="מחברת תרגול בכתב יד למתמטיקה בדידה 1, אוניברסיטת תל אביב. הוכן ע״י מוחמד זועבי.">
 <meta name="author" content="מוחמד זועבי">
@@ -117,10 +121,26 @@ body.nbv main{max-width:none;padding:0 0 40px;background:light-dark(#e9ecf1,#0b1
 .tag.sc.ok{background:light-dark(#e3f5ea,#13301f);color:var(--green)}.tag.sc.mid{color:#c27c0e}.tag.sc.bad{background:light-dark(#fde8e8,#4a1f2a);color:var(--red)}
 .qcard .qtext{font-size:17px;margin-top:6px}
 .desk{padding-top:10px}
-.pages{display:flex;flex-direction:column;gap:18px}
-.page{position:relative;background-color:#fff;border-radius:3px;box-shadow:0 1px 2px #00000026,0 4px 14px #0000001a;background-image:linear-gradient(to left,transparent 62px,#f2b8b8 62px,#f2b8b8 64px,transparent 64px),repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--ln,34px) - 1px),#cfdcf5 calc(var(--ln,34px) - 1px),#cfdcf5 var(--ln,34px));-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.pwrap{overflow-x:auto;overflow-y:hidden;direction:ltr;touch-action:pan-x pan-y;padding:2px 0 6px}
+.pages{display:flex;flex-direction:column;gap:18px;width:calc(100% * var(--z,1));margin:0 auto;transform-origin:0 0}
+.pages.paper-lines .page{background-image:linear-gradient(to left,transparent calc(62px*var(--z,1)),#f2b8b8 calc(62px*var(--z,1)),#f2b8b8 calc(64px*var(--z,1)),transparent calc(64px*var(--z,1))),repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--ln,34px) - 1px),#cfdcf5 calc(var(--ln,34px) - 1px),#cfdcf5 var(--ln,34px))}
+.pages.paper-grid .page{background-image:linear-gradient(to bottom,#d3ddf2 1px,transparent 1px),linear-gradient(to left,#d3ddf2 1px,transparent 1px);background-size:var(--sq,20px) var(--sq,20px);background-position:right top}
+.pages.paper-dots .page{background-image:radial-gradient(circle,#a9b7d6 calc(1.3px*var(--z,1)),transparent calc(1.7px*var(--z,1)));background-size:var(--sq,20px) var(--sq,20px);background-position:right calc(var(--sq,20px)/-2) top calc(var(--sq,20px)/-2)}
+.pmenu{display:flex;gap:8px;margin-top:8px;padding:8px;border-radius:14px;background:var(--bg);box-shadow:0 1px 3px #0000001a;overflow-x:auto}
+.pmenu[hidden]{display:none}
+.pmenu button{display:flex;flex-direction:column;align-items:center;gap:4px;border:2px solid transparent;background:none;border-radius:10px;padding:6px 10px;font:600 14px Assistant,sans-serif;color:var(--ink);cursor:pointer;flex:none}
+.pmenu button[aria-checked=true]{border-color:var(--accent,#1d3fb8);background:light-dark(#eef2fc,#1b2340)}
+.pv{width:40px;height:52px;border-radius:3px;background-color:#fff;box-shadow:0 0 0 1px #c9d3ea}
+.pv-lines{background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 7px,#b9c9ee 7px,#b9c9ee 8px)}
+.pv-grid{background-image:linear-gradient(to bottom,#c3d0ee 1px,transparent 1px),linear-gradient(to left,#c3d0ee 1px,transparent 1px);background-size:6px 6px}
+.pv-dots{background-image:radial-gradient(circle,#93a4cc .9px,transparent 1.2px);background-size:6px 6px}
+.tool.zl{min-width:56px;font:600 14px Assistant,sans-serif}
+@media(pointer:coarse){#tb [data-a=zin],#tb [data-a=zout]{display:none}#tb .z100{display:none}}
+.dock .toolbar{gap:6px}.dock .tgroup{gap:3px;padding-inline-end:6px}.dock .tool{min-width:40px;min-height:40px;padding:0 6px}.dock .tool.zl{min-width:50px}.dock .tool.txt span{font-size:12px}
+@media(pointer:coarse){.dock .tool{min-width:44px;min-height:44px}}
+.page{position:relative;background-color:#fff;border-radius:3px;box-shadow:0 1px 2px #00000026,0 4px 14px #0000001a;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .page .pc{display:block;width:100%;touch-action:none;cursor:crosshair;-webkit-tap-highlight-color:transparent}
-.page .pc.penonly{touch-action:pan-y}
+.page .pc.penonly{touch-action:pan-x pan-y}
 .page .po{position:absolute;top:0;left:0;width:100%;pointer-events:none}
 .pno{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);font-size:12px;color:#9aa3b8;pointer-events:none}
 #toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:#16181dE6;color:#fff;font:600 16px Assistant,sans-serif;padding:8px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:.18s;z-index:50}
@@ -128,7 +148,7 @@ body.nbv main{max-width:none;padding:0 0 40px;background:light-dark(#e9ecf1,#0b1
 .addpage{display:block;margin:16px auto 0;border:2px dashed light-dark(#b9c2d6,#3a4466);background:transparent;color:var(--mut);border-radius:12px;padding:14px 28px;font:600 16px Assistant,sans-serif;min-height:52px;cursor:pointer}
 .desk .submit,.desk .ups,.desk #fbx{padding:0 4px}
 .qcard .qact .btn{min-height:38px;padding:6px 14px;font-size:15px}
-@media(max-width:700px){.tool.nav span{display:none}.dock .toolbar{flex-wrap:nowrap;overflow-x:auto;padding:6px 8px;gap:6px;scrollbar-width:none}.dock .toolbar::-webkit-scrollbar{display:none}.tgroup{padding-inline-end:6px;flex:none}.dock .tool{min-width:40px;min-height:40px;padding:0 6px}.tool.pen .dot{width:18px;height:18px}.tool.txt span{display:none}.dock .qcard{max-height:24vh;padding:10px 12px}.qcard .qtext{font-size:16px}.qcard .qhead h2{font-size:16px}.qcard .qact .btn{min-height:34px;padding:4px 10px;font-size:14px}.page{background-image:linear-gradient(to left,transparent 30px,#f2b8b8 30px,#f2b8b8 31px,transparent 31px),repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--ln,34px) - 1px),#cfdcf5 calc(var(--ln,34px) - 1px),#cfdcf5 var(--ln,34px))}}
+@media(max-width:700px){.tool.nav span{display:none}.dock .toolbar{flex-wrap:nowrap;overflow-x:auto;padding:6px 8px;gap:6px;scrollbar-width:none}.dock .toolbar::-webkit-scrollbar{display:none}.tgroup{padding-inline-end:6px;flex:none}.dock .tool{min-width:40px;min-height:40px;padding:0 6px}.tool.pen .dot{width:18px;height:18px}.tool.txt span{display:none}.dock .qcard{max-height:24vh;padding:10px 12px}.qcard .qtext{font-size:16px}.qcard .qhead h2{font-size:16px}.qcard .qact .btn{min-height:34px;padding:4px 10px;font-size:14px}.pages.paper-lines .page{background-image:linear-gradient(to left,transparent calc(30px*var(--z,1)),#f2b8b8 calc(30px*var(--z,1)),#f2b8b8 calc(31px*var(--z,1)),transparent calc(31px*var(--z,1))),repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--ln,34px) - 1px),#cfdcf5 calc(var(--ln,34px) - 1px),#cfdcf5 var(--ln,34px))}}
 .grid.big .list{display:none}
 main.bigm{max-width:1500px}
 .ups{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
@@ -228,7 +248,7 @@ const isoP=t=>{if(!/[A-Za-z0-9∅𝒫ℕℝℤ𝓕⟨⟩∀∃λ∘⊆⊇∈∉�
 const iso=h=>h.replace(/[^֐-׿\n]+/g,r=>r.split(/([.,:]\s+)/).map((x,i)=>i%2?x:isoP(x)).join(''));
 const mx=s=>esc(s).replace(/\$([^$]+)\$/g,(_,m)=>'<span class="m" dir="ltr">'+ss(m)+'</span>').replace(/\n/g,'<br>');
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const S={view:'t1',topic:1,qid:'1.1',pages:{},up:{},att:ls.get('bd1-att',[]),penOnly:false,penSeen:false,tool:'pen',color:'#1d3fb8',width:ls.get('bd1-w',2.6),qmode:ls.get('bd1-qmode',ls.get('bd1-qmin',false)?'min':'full'),exam:ls.get('bd1-exam',null),fb:{},showH:{},showS:{},showD:{},busy:false,msg:{},big:ls.get('bd1-big',false),lastTap:0,bot:undefined,selfOpen:{},chk:{}};
+const S={view:'t1',topic:1,qid:'1.1',pages:{},up:{},att:ls.get('bd1-att',[]),penOnly:false,penSeen:false,tool:'pen',color:'#1d3fb8',width:ls.get('bd1-w',2.6),zoom:Math.min(2.5,Math.max(.5,+ls.get('bd1-zoom',1)||1)),paper:ls.get('bd1-paper','lines'),pmenu:false,qmode:ls.get('bd1-qmode',ls.get('bd1-qmin',false)?'min':'full'),exam:ls.get('bd1-exam',null),fb:{},showH:{},showS:{},showD:{},busy:false,msg:{},big:ls.get('bd1-big',false),lastTap:0,bot:undefined,selfOpen:{},chk:{}};
 const capS=Promise.resolve(null),capD=Promise.resolve(null);
 capS.then(x=>{S.bot=!!x;if(!S.bot){const sb=$('#sub');if(sb)sb.textContent='כותבים בעט על הדף, ובודקים מול המחוון של הבודק'}if(drawing)S.needR=1;else render()});
 const baseId=k=>k.replace(/^x-/,'');
@@ -268,7 +288,7 @@ function render(){
     <div class="qbar"><button class="tool nav" data-a="qprev" ${idx<=0?'disabled':''} aria-label="שאלה קודמת">› <span>הקודמת</span></button>
       <select id="qsel" aria-label="בחר שאלה">${opts}</select>
       <button class="tool nav" data-a="qnext" ${idx>=ids.length-1?'disabled':''} aria-label="שאלה הבאה"><span>הבאה</span> ‹</button></div>
-    <div class="toolbar" id="tb"></div>
+    <div class="toolbar" id="tb"></div><div class="pmenu" id="pmenu" role="menu" aria-label="סוג דף" hidden></div>
     <article class="qcard"><div class="qhead"><h2>${ex?'שאלה '+(idx+1):'שאלה '+q.id} · ${mx(q.tt)}</h2><span class="qtags"><span class="tag ${q.k==='צ׳אטבוט'?'bot':''}">${esc(q.k)}</span><span class="tag">${ptsOf(key)} נק׳</span>${sc?`<span class="tag sc ${scls(S.fb[key]?S.fb[key].score/S.fb[key].max:best(q.id))}">${sc}</span>`:''}<span class="qmodes" role="group" aria-label="תצוגת השאלה">${[['full','רגיל'],['ghost','שקוף'],['min','למעלה']].map(([m,n])=>`<button class="tool sm" data-a="qm" data-m="${m}" aria-pressed="${S.qmode===m}">${n}</button>`).join('')}</span></span></div>
       <div class="qbody"><div class="qtext">${mx(q.q)}</div>
       ${ex&&!S.exam.done?'':`<div class="qact"><button class="btn" data-a="hint">${S.showH[key]?'הסתר רמז':'רמז'}</button><button class="btn" data-a="sol">${S.showS[key]?'הסתר פתרון':S.showS[key+'?']?'בטוח? לחץ שוב':'הצג פתרון'}</button>${(q.d||[]).length?`<button class="btn" data-a="defs">${S.showD[key]?'הסתר הגדרות':'הגדרות לשאלה'}</button>`:''}</div>`}
@@ -277,7 +297,7 @@ function render(){
       ${S.showS[key]?`<div class="sol">${ss(iso(esc(q.s)))}</div>`:''}</div>
     </article>
   </div>
-  <div class="desk"><div class="pages" id="pages"></div>
+  <div class="desk"><div class="pwrap" id="pwrap"><div class="pages" id="pages"></div></div>
   <button class="addpage" data-a="add">+ דף חדש</button>
   <div class="ups" id="ups"></div>
   <div class="submit">${submitHTML(key,ex)}</div>
@@ -317,8 +337,10 @@ const ICON={
  redo:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M15 7l4 4-4 4"/><path d="M19 11h-9a5 5 0 000 10h2"/></svg>',
  trash:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
  cam:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+ paper:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M5 9h14M5 15h14M11 3v18" stroke-width="1.2"/></svg>',
  pen:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg>'
 };
+const PAPERS=[['lines','שורות'],['grid','משבצות'],['dots','נקודות'],['blank','חלק']];
 const PENS=[['#1d3fb8','כחול'],['#16181d','שחור'],['#c81e1e','אדום'],['#157a3c','ירוק']];
 const WIDTHS=[[1.8,'דק'],[2.6,'בינוני'],[3.6,'עבה']];
 function renderTools(){
@@ -326,7 +348,10 @@ function renderTools(){
   tb.innerHTML=`<div class="tgroup">${PENS.map(([c,n])=>`<button class="tool pen" data-a="pen" data-c="${c}" aria-pressed="${S.tool==='pen'&&S.color===c}" aria-label="עט ${n}"><span class="dot" style="background:${c}"></span></button>`).join('')}</div>
   <div class="tgroup">${WIDTHS.map(([w,n])=>`<button class="tool" data-a="w" data-w="${w}" aria-pressed="${Math.abs(S.width-w)<.01}" aria-label="קו ${n}"><span class="wd" style="width:${Math.round(w*3)}px;height:${Math.round(w*3)}px"></span></button>`).join('')}</div>
   <div class="tgroup"><button class="tool" data-a="eraser" aria-pressed="${S.tool==='eraser'}" aria-label="מחק">${ICON.eraser}</button><button class="tool" data-a="undo" aria-label="בטל">${ICON.undo}</button><button class="tool" data-a="redo" aria-label="חזור">${ICON.redo}</button><button class="tool" data-a="clear" aria-label="נקה את הדף">${S.clr?'בטוח?':ICON.trash}</button></div>
-  <div class="tgroup"><button class="tool txt" data-a="penonly" aria-pressed="${S.penOnly}" title="רק העט כותב; האצבע גוללת">${ICON.pen}<span>רק עט</span></button><button class="tool" data-a="upload" aria-label="צילום דף">${ICON.cam}</button></div>`;
+  <div class="tgroup"><button class="tool txt" data-a="penonly" aria-pressed="${S.penOnly}" title="רק העט כותב; האצבע גוללת">${ICON.pen}<span>רק עט</span></button><button class="tool" data-a="upload" aria-label="צילום דף">${ICON.cam}</button></div>
+  <div class="tgroup"><button class="tool" data-a="pmenu" aria-expanded="${S.pmenu}" aria-label="סוג דף">${ICON.paper}</button></div>
+  <div class="tgroup${S.zoom===1?' z100':''}"><button class="tool" data-a="zout" aria-label="הקטן זום" ${S.zoom<=.5?'disabled':''}>−</button><button class="tool zl" data-a="z1" aria-label="זום ${Math.round(S.zoom*100)}%, לחץ לאפס">${Math.round(S.zoom*100)}%</button><button class="tool" data-a="zin" aria-label="הגדל זום" ${S.zoom>=2.5?'disabled':''}>+</button></div>`;
+  const pm=$('#pmenu');if(pm){pm.hidden=!S.pmenu;pm.innerHTML=S.pmenu?PAPERS.map(([k,n])=>`<button role="menuitemradio" aria-checked="${S.paper===k}" data-a="paper" data-p="${k}"><span class="pv pv-${k}"></span>${n}</button>`).join(''):''}
 }
 /* ---------- canvas ---------- */
 function loadDraft(k){const d=ls.get('bd1-d-'+k,null);return d&&d.list&&d.list.length?d:{list:[{s:[],r:[]}],i:0}}
@@ -344,14 +369,34 @@ function dot(c,st,w){const q=st.p[0];c.beginPath();c.arc(q[0]*w,q[1]*w,wid(st,q[
 function drawStroke(c,st,w){const p=st.p;if(!p||!p.length)return;c.save();styleCtx(c,st);if(p.length===1)dot(c,st,w);else{for(let i=1;i<p.length-1;i++)seg(c,st,w,i);tail(c,st,w)}c.restore()}
 function redrawPage(i){const U=PGS[i],page=pg().list[i];if(!U||!page)return;U.ctx.clearRect(0,0,W,H);for(const st of page.s){if(st.clr){U.ctx.clearRect(0,0,W,H);continue}drawStroke(U.ctx,st,W)}}
 function redraw(){redrawPage(pg().i)}
-function sizePages(){const box=$('#pages');if(!box||!PGS.length)return;W=PGS[0].el.clientWidth;H=Math.round(W*RATIO);const d=window.devicePixelRatio||1;
-  PGS.forEach((U,i)=>{for(const c of [U.cv,U.cvo]){c.width=Math.round(W*d);c.height=Math.round(H*d);c.style.height=H+'px'}U.el.style.setProperty('--ln',Math.min(W/19,46).toFixed(2)+'px');U.ctx.setTransform(d,0,0,d,0,0);U.ctxo.setTransform(d,0,0,d,0,0);redrawPage(i)})}
+function sizePages(){const box=$('#pages');if(!box||!PGS.length)return;box.style.setProperty('--z',S.zoom);W=PGS[0].el.clientWidth;H=Math.round(W*RATIO);const ln=Math.min(W/S.zoom/19,46)*S.zoom,d=Math.min(window.devicePixelRatio||1,Math.sqrt(7e6/(W*H)));
+  PGS.forEach((U,i)=>{for(const c of [U.cv,U.cvo]){c.width=Math.round(W*d);c.height=Math.round(H*d);c.style.height=H+'px'}U.el.style.setProperty('--ln',ln.toFixed(2)+'px');U.el.style.setProperty('--sq',(ln*.6).toFixed(2)+'px');U.ctx.setTransform(d,0,0,d,0,0);U.ctxo.setTransform(d,0,0,d,0,0);redrawPage(i)})}
 const prs=e=>e.pointerType==='pen'?(e.pressure||.5):.5;
 const penErase=e=>e.pointerType==='pen'&&(((e.buttons|0)&34)!==0||e.button===5||e.button===2);
 function liveTail(e){const d=drawing;if(!d)return;const o=PGS[d.pi].ctxo;o.clearRect(0,0,W,H);if(d.e)return;const p=d.p,n=p.length-1;if(n<1)return;
   const pts=[n===1?p[0]:MP(p[n-1],p[n]),p[n]];
   try{const pr=e&&e.getPredictedEvents?e.getPredictedEvents():[];for(const ev of pr.slice(0,3))pts.push([(ev.clientX-d.r.left)/W,(ev.clientY-d.r.top)/W,p[n][2]])}catch(_){}
   o.save();styleCtx(o,d);o.lineWidth=wid(d,p[n][2],W);o.beginPath();o.moveTo(pts[0][0]*W,pts[0][1]*W);for(let i=1;i<pts.length;i++)o.lineTo(pts[i][0]*W,pts[i][1]*W);o.stroke();o.restore()}
+let G=null;
+const clampZ=z=>Math.min(2.5,Math.max(.5,z));
+function cancelStroke(){const st=drawing;if(!st)return;drawing=null;document.body.classList.remove('inking');const U=PGS[st.pi];if(U){U.ctxo.clearRect(0,0,W,H);redrawPage(st.pi)}}
+function setZoom(z,ax,ay,tx,ty){const box=$('#pages'),wrap=$('#pwrap');if(!box)return;z=Math.round(clampZ(z)*100)/100;
+  const r=box.getBoundingClientRect(),W0=r.width,px=(ax-r.left)/W0,py=(ay-r.top)/W0;
+  if(Math.abs(z-S.zoom)>.004){S.zoom=z;ls.set('bd1-zoom',z);sizePages()}
+  const r2=box.getBoundingClientRect(),W1=r2.width;wrap.scrollLeft+=(r2.left+px*W1)-tx;window.scrollBy(0,(r2.top+py*W1)-ty);renderTools()}
+function zoomBy(f){const wrap=$('#pwrap');if(!wrap)return;const r=wrap.getBoundingClientRect(),x=r.left+r.width/2,y=Math.min(Math.max(innerHeight*.6,r.top),r.bottom);setZoom(f?S.zoom*f:1,x,y,x,y)}
+function gStart(mx,my,dd){const box=$('#pages');if(!box)return;const r=box.getBoundingClientRect();G={x0:mx,y0:my,d0:dd,z0:S.zoom,s:1,x:mx,y:my};box.style.transformOrigin=(mx-r.left)+'px '+(my-r.top)+'px';box.style.willChange='transform'}
+function gApply(){const box=$('#pages');if(box&&G)box.style.transform=`translate(${G.x-G.x0}px,${G.y-G.y0}px) scale(${G.s})`}
+function gEnd(){const box=$('#pages'),g=G;G=null;if(!box||!g)return;clearTimeout(g.t);box.style.transform='';box.style.willChange='';setZoom(g.z0*g.s,g.x0,g.y0,g.x,g.y)}
+function setupZoom(){const wrap=$('#pwrap');if(!wrap||wrap._z)return;wrap._z=1;
+  const fing=e=>[...e.touches].filter(t=>t.touchType!=='stylus');
+  const md=f=>[(f[0].clientX+f[1].clientX)/2,(f[0].clientY+f[1].clientY)/2,Math.hypot(f[0].clientX-f[1].clientX,f[0].clientY-f[1].clientY)||1];
+  wrap.addEventListener('touchstart',e=>{const f=fing(e);if(f.length>=2&&!G){if(drawing&&drawing.pt==='touch')cancelStroke();const[m,n,dd]=md(f);gStart(m,n,dd);e.preventDefault()}},{passive:false});
+  wrap.addEventListener('touchmove',e=>{if(!G||G.w)return;const f=fing(e);if(f.length<2)return;if(e.cancelable)e.preventDefault();const[m,n,dd]=md(f);G.x=m;G.y=n;G.s=clampZ(G.z0*dd/G.d0)/G.z0;gApply()},{passive:false});
+  const te=e=>{if(G&&!G.w&&fing(e).length<2)gEnd()};wrap.addEventListener('touchend',te);wrap.addEventListener('touchcancel',te);
+  for(const ev of ['gesturestart','gesturechange'])wrap.addEventListener(ev,e=>e.preventDefault());
+  wrap.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();if(!G){gStart(e.clientX,e.clientY,1);G.w=1}G.s=clampZ(G.z0*G.s*Math.exp(-e.deltaY*.01))/G.z0;gApply();clearTimeout(G.t);G.t=setTimeout(gEnd,160)},{passive:false});
+}
 let lastTap=null;
 function paperTap(st,pi,t0,pt){
   if(pt!=='pen'){lastTap=null;return false}
@@ -367,6 +412,7 @@ function toast(t){let el=$('#toast');if(!el){el=document.createElement('div');el
   el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),900)}
 function setupPages(){
   const box=$('#pages');if(!box)return;const P=pg();if(P.i>=P.list.length)P.i=P.list.length-1;
+  box.className='pages paper-'+S.paper;box.style.setProperty('--z',S.zoom);setupZoom();
   box.innerHTML=P.list.map((_,i)=>`<div class="page" data-i="${i}"><canvas class="pc" aria-label="דף כתיבה ${i+1}"></canvas><canvas class="po" aria-hidden="true"></canvas><span class="pno">${i+1}</span></div>`).join('');
   PGS=[...box.querySelectorAll('.page')].map(el=>{const cv=el.querySelector('.pc'),cvo=el.querySelector('.po');let ctx=null;try{ctx=cv.getContext('2d',{desynchronized:true})}catch(_){}if(!ctx)ctx=cv.getContext('2d');return {el,cv,cvo,ctx,ctxo:cvo.getContext('2d')}});
   if(ro)ro.disconnect();ro=new ResizeObserver(()=>{if(PGS[0]&&Math.abs(PGS[0].el.clientWidth-W)>1)sizePages()});ro.observe(box);
@@ -545,6 +591,9 @@ document.addEventListener('click',async e=>{
   else if(a==='clear'){if(S.clr){c.s.push({clr:1});c.r=[];S.clr=0;redraw();saveDraft();renderTools()}else{S.clr=1;renderTools();setTimeout(()=>{S.clr=0;if($('#tb'))renderTools()},3000)}}
   else if(a==='penonly'){S.penOnly=!S.penOnly;PGS.forEach(u=>u.cv.classList.toggle('penonly',S.penOnly));renderTools()}
   else if(a==='add'){const P=pg();P.list.push({s:[],r:[]});P.i=P.list.length-1;saveDraft();setupPages();const last=PGS[PGS.length-1];if(last)last.el.scrollIntoView({behavior:'smooth',block:'start'})}
+  else if(a==='pmenu'){S.pmenu=!S.pmenu;renderTools()}
+  else if(a==='paper'){S.paper=b.dataset.p;ls.set('bd1-paper',S.paper);S.pmenu=false;const bx=$('#pages');if(bx)bx.className='pages paper-'+S.paper;renderTools()}
+  else if(a==='zin'){zoomBy(1.25)}else if(a==='zout'){zoomBy(1/1.25)}else if(a==='z1'){zoomBy(0)}
   else if(a==='qm'){S.qmode=b.dataset.m;ls.set('bd1-qmode',S.qmode);const d=$('#dock');if(d){d.className='dock q-'+S.qmode;d.querySelectorAll('[data-a=qm]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===S.qmode))}}
   else if(a==='prev'||a==='next'){const P=pg();P.i=Math.max(0,Math.min(P.list.length-1,P.i+(a==='next'?1:-1)));redraw();renderTools()}
   else if(a==='upload'){$('#file').click()}
