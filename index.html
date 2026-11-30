@@ -397,17 +397,6 @@ function setupZoom(){const wrap=$('#pwrap');if(!wrap||wrap._z)return;wrap._z=1;
   for(const ev of ['gesturestart','gesturechange'])wrap.addEventListener(ev,e=>e.preventDefault());
   wrap.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();if(!G){gStart(e.clientX,e.clientY,1);G.w=1}G.s=clampZ(G.z0*G.s*Math.exp(-e.deltaY*.01))/G.z0;gApply();clearTimeout(G.t);G.t=setTimeout(gEnd,160)},{passive:false});
 }
-let lastTap=null;
-function paperTap(st,pi,t0,pt){
-  if(pt!=='pen'){lastTap=null;return false}
-  const now=performance.now(),xs=st.p.map(q=>q[0]),ys=st.p.map(q=>q[1]);
-  const ext=Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys))*W;
-  if(now-t0>260||ext>5){lastTap=null;return false}
-  const q=st.p[0],L=lastTap,list=pg().list[pi].s;
-  if(L&&L.pi===pi&&now-L.t<420&&Math.hypot((q[0]-L.x)*W,(q[1]-L.y)*W)<9&&list[list.length-2]===L.st){
-    list.splice(list.length-2,2);lastTap=null;redrawPage(pi);saveDraft();
-    S.tool=S.tool==='eraser'?'pen':'eraser';renderTools();toast(S.tool==='eraser'?'מחק':'עט');return true}
-  lastTap={t:now,x:q[0],y:q[1],pi,st};return false}
 function toast(t){let el=$('#toast');if(!el){el=document.createElement('div');el.id='toast';el.setAttribute('role','status');document.body.appendChild(el)}
   el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),900)}
 function setupPages(){
@@ -433,7 +422,7 @@ function setupPages(){
       U.ctx.save();styleCtx(U.ctx,drawing);
       for(const ev of (evs.length?evs:[e])){const x=(ev.clientX-r.left)/W,y=(ev.clientY-r.top)/W,last=drawing.p[drawing.p.length-1];if(Math.abs(x-last[0])+Math.abs(y-last[1])<0.0006)continue;drawing.p.push([x,y,prs(ev)]);const n=drawing.p.length-1;if(n>=2)seg(U.ctx,drawing,W,n-1)}
       U.ctx.restore();liveTail(e)},{passive:false});
-    const end=e=>{if(!drawing||(e&&e.pointerId!==drawing.id))return;if(e&&e.pointerType==='pen')lastPen=Date.now();document.body.classList.remove('inking');const st=drawing;drawing=null;const V=PGS[st.pi];delete st.r;delete st.id;const spi=st.pi;delete st.pi;const t0=st.t0,pt=st.pt;delete st.t0;delete st.pt;V.ctxo.clearRect(0,0,W,H);V.ctx.save();styleCtx(V.ctx,st);tail(V.ctx,st,W);V.ctx.restore();st.p=st.p.map(q=>[+q[0].toFixed(4),+q[1].toFixed(4),+q[2].toFixed(2)]);const P=pg();P.i=spi;P.list[spi].s.push(st);P.list[spi].r=[];if(paperTap(st,spi,t0,pt))return;saveDraft();if(S.needR){S.needR=0;render()}};
+    const end=e=>{if(!drawing||(e&&e.pointerId!==drawing.id))return;if(e&&e.pointerType==='pen')lastPen=Date.now();document.body.classList.remove('inking');const st=drawing;drawing=null;const V=PGS[st.pi];delete st.r;delete st.id;const spi=st.pi;delete st.pi;const t0=st.t0,pt=st.pt;delete st.t0;delete st.pt;V.ctxo.clearRect(0,0,W,H);V.ctx.save();styleCtx(V.ctx,st);tail(V.ctx,st,W);V.ctx.restore();st.p=st.p.map(q=>[+q[0].toFixed(4),+q[1].toFixed(4),+q[2].toFixed(2)]);const P=pg();P.i=spi;P.list[spi].s.push(st);P.list[spi].r=[];saveDraft();if(S.needR){S.needR=0;render()}};
     cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end)});
   sizePages();
 }
@@ -570,11 +559,11 @@ ${GROUP?'':`<h3>לוח הזמנים שלך</h3>
 <h3>כתיבה פורמלית – מה הבודק מחפש</h3>
 <ul class="plain"><li>״לכל״ → מתחילים ב״יהי x…״. ״קיים״ → מציגים עד מפורש ובודקים אותו.</li><li>שוויון קבוצות → שתי הכלות, או שרשרת ⟺ רק אם כל מעבר הפיך.</li><li>כל מעבר עם סיבה: ״מהגדרת…״, ״לפי ההנחה…״, ״מטרנזיטיביות…״.</li><li>אינדוקציה: P(n), בסיס, צעד, ״לפי ה.א.״ במקום שמשתמשים, משפט סיכום.</li><li>הפרכה: דוגמה קונקרטית + בדיקה ששני הצדדים באמת שונים.</li><li>למדא: לפני כל β – לבדוק שהארגומנט בתחום. לכידה? קודם α.</li><li>צ׳אטבוט: ״המעבר הראשון שאינו מוצדק הוא (k), כי…״ + דוגמה.</li></ul>
 <h3>איך לכתוב כאן</h3>
-<ul class="plain"><li>באייפד/טאבלט עם עט: ״רק עט״ נדלק לבד – האצבע גוללת, רק העט כותב.</li><li>מחק מהיר: שתי נקישות מהירות עם קצה העט על הדף (באותה נקודה) מחליפות בין עט למחק – הנקישות לא נשארות על הדף. אפשר גם שתי לחיצות על כפתור העט בסרגל, או הכפתור שעל העט / הצד האחורי של העט אם יש לו. במקלדת: E.</li><li>הנקישה הכפולה על גוף ה־Apple Pencil עצמו עובדת רק באפליקציות מותקנות (כמו GoodNotes) ולא באתרים – לכן כאן נוקשים עם הקצה על הדף.</li><li>״דף גדול״ מסתיר את רשימת השאלות ונותן דף כתיבה רחב יותר.</li><li>באייפד עם Apple Pencil: כותבים בעיפרון, וגוללים באצבע על הדף. אפשר להניח את כף היד על המסך בזמן הכתיבה.</li><li>מעדיף נייר? כותב על דף, ״צילום דף״, ומגיש.</li><li>הטיוטה והציונים נשמרים לבד בדפדפן הזה.</li><li>״בדיקה עצמית״: משווים לפתרון הרשמי ומסמנים לפי המחוון מה באמת כתוב אצלך – הציון והחוסרים נכנסים ל״נקודות חלשות״.</li></ul></section>`}
+<ul class="plain"><li>באייפד/טאבלט עם עט: ״רק עט״ נדלק לבד – האצבע גוללת, רק העט כותב.</li><li>מחק מהיר: לחיצה אחת על כפתור המחק בסרגל עוברת למחק, ולחיצה נוספת חוזרת לעט. אפשר גם שתי לחיצות על כפתור העט הפעיל, או הכפתור שעל העט / הצד האחורי של העט אם יש לו. במקלדת: E.</li><li>הנקישה הכפולה על גוף ה־Apple Pencil עצמו עובדת רק באפליקציות מותקנות (כמו GoodNotes) ולא באתרים.</li><li>״דף גדול״ מסתיר את רשימת השאלות ונותן דף כתיבה רחב יותר.</li><li>באייפד עם Apple Pencil: כותבים בעיפרון, וגוללים באצבע על הדף. אפשר להניח את כף היד על המסך בזמן הכתיבה.</li><li>מעדיף נייר? כותב על דף, ״צילום דף״, ומגיש.</li><li>הטיוטה והציונים נשמרים לבד בדפדפן הזה.</li><li>״בדיקה עצמית״: משווים לפתרון הרשמי ומסמנים לפי המחוון מה באמת כתוב אצלך – הציון והחוסרים נכנסים ל״נקודות חלשות״.</li></ul></section>`}
 /* ---------- events ---------- */
 function toolTap(a,c){const now=Date.now(),dbl=now-(S.lastTap||0)<500&&S.lastA===a+(c||'');
   if(a==='pen'){if(dbl&&S.tool==='pen'&&S.color===c){S.tool='eraser';S.lastTap=0;toast('מחק')}else{S.tool='pen';S.color=c;S.lastTap=now}}
-  else{if(dbl&&S.tool==='eraser'){S.tool='pen';S.lastTap=0;toast('עט')}else{S.tool='eraser';S.lastTap=now}}
+  else{S.tool=S.tool==='eraser'?'pen':'eraser';S.lastTap=0;toast(S.tool==='eraser'?'מחק':'עט')}
   S.lastA=a+(c||'');renderTools()}
 document.addEventListener('pointerup',e=>{const b=e.target.closest&&e.target.closest('#tb [data-a="pen"],#tb [data-a="eraser"]');if(!b||e.button>0)return;toolTap(b.dataset.a,b.dataset.c)});
 document.addEventListener('touchend',e=>{if(e.target.closest&&e.target.closest('#tb [data-a="pen"],#tb [data-a="eraser"]'))e.preventDefault()},{passive:false});
