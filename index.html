@@ -65,12 +65,16 @@ main{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 60px}
 .sol{margin-top:10px;border-inline-start:3px solid var(--green);padding:8px 12px;background:light-dark(#eaf7ef,#13301f);border-radius:6px;white-space:pre-wrap}
 .toolbar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:16px;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
 .tool{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;min-width:44px;min-height:44px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:14px}
+.tool{touch-action:manipulation}
+@media(pointer:coarse){.tool{min-width:48px;min-height:48px}}
 .tool[aria-pressed=true]{border-color:var(--blue2);background:light-dark(#e3eafb,#223064)}
 .dot{width:16px;height:16px;border-radius:50%;display:inline-block}
 .sep{width:1px;height:28px;background:var(--line);margin:0 2px}
 .pager{margin-inline-start:auto;display:flex;gap:6px;align-items:center;font-size:14px;color:var(--mut)}
 #paper{position:relative;margin-top:10px;background-color:var(--paper);border:1px solid #c9d3ea;border-radius:4px;background-image:linear-gradient(to left,transparent calc(100% - 64px),#f2b8b8 calc(100% - 64px),#f2b8b8 calc(100% - 62px),transparent calc(100% - 62px)),repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--ln,34px) - 1px),#cfdcf5 calc(var(--ln,34px) - 1px),#cfdcf5 var(--ln,34px))}
 #cv{display:block;width:100%;touch-action:none;cursor:crosshair}
+#cv.penonly{touch-action:pan-y}
+#cvo{position:absolute;top:0;left:0;width:100%;pointer-events:none}
 #paper,#tb,#cv{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 body.inking,body.inking *{-webkit-user-select:none!important;user-select:none!important}
 .qnav{display:inline-flex;gap:6px;align-items:center}
@@ -216,7 +220,7 @@ function render(){
   ${S.showS[key]?`<div class="sol">${ss(iso(esc(q.s)))}</div>`:''}
   </article>
   <div class="toolbar" id="tb"></div>
-  <div id="paper"><canvas id="cv" aria-label="דף כתיבה"></canvas></div>
+  <div id="paper"><canvas id="cv" aria-label="דף כתיבה"></canvas><canvas id="cvo" aria-hidden="true"></canvas></div>
   <div class="ups" id="ups"></div>
   <div class="submit">${submitHTML(key,ex)}</div>
   <div id="fbx"></div></section></div>`;
@@ -261,7 +265,7 @@ function loadDraft(k){const d=ls.get('bd1-d-'+k,null);return d&&d.list&&d.list.l
 function pg(){return S.pages[S.qid]||(S.pages[S.qid]=loadDraft(S.qid))}
 function cur(){const P=pg();return P.list[P.i]}
 let saveT=0;function saveDraft(){clearTimeout(saveT);const k=S.qid,P=pg();saveT=setTimeout(()=>ls.set('bd1-d-'+k,P),400)}
-let cv,ctx,W=0,H=0,drawing=null,scrollY0=null,ro=null;
+let cv,ctx,cvo,ctxo,W=0,H=0,drawing=null,ro=null,lastPen=0;
 const RATIO=1.45;
 const wid=(st,p,w)=>st.w*w/1000*(st.e?7:(.6+.8*(p??.5)));
 const MP=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2];
@@ -272,27 +276,35 @@ function tail(c,st,w){const p=st.p,n=p.length-1;if(n<1)return;const s=n===1?p[0]
 function dot(c,st,w){const q=st.p[0];c.beginPath();c.arc(q[0]*w,q[1]*w,wid(st,q[2],w)/2,0,7);c.fill()}
 function drawStroke(c,st,w){const p=st.p;if(!p||!p.length)return;c.save();styleCtx(c,st);if(p.length===1)dot(c,st,w);else{for(let i=1;i<p.length-1;i++)seg(c,st,w,i);tail(c,st,w)}c.restore()}
 function redraw(){if(!ctx)return;ctx.clearRect(0,0,W,H);for(const st of cur().s){if(st.clr){ctx.clearRect(0,0,W,H);continue}drawStroke(ctx,st,W)}}
-function size(){const box=$('#paper');if(!box)return;W=box.clientWidth;H=Math.round(W*RATIO);const d=window.devicePixelRatio||1;cv.width=Math.round(W*d);cv.height=Math.round(H*d);cv.style.height=H+'px';box.style.setProperty('--ln',Math.min(W/19,46).toFixed(2)+'px');ctx.setTransform(d,0,0,d,0,0);redraw()}
+function size(){const box=$('#paper');if(!box)return;W=box.clientWidth;H=Math.round(W*RATIO);const d=window.devicePixelRatio||1;for(const c of [cv,cvo]){if(!c)continue;c.width=Math.round(W*d);c.height=Math.round(H*d);c.style.height=H+'px'}box.style.setProperty('--ln',Math.min(W/19,46).toFixed(2)+'px');ctx.setTransform(d,0,0,d,0,0);if(ctxo)ctxo.setTransform(d,0,0,d,0,0);redraw()}
 const prs=e=>e.pointerType==='pen'?(e.pressure||.5):.5;
 const penErase=e=>e.pointerType==='pen'&&(((e.buttons|0)&34)!==0||e.button===5||e.button===2);
+function liveTail(e){if(!ctxo)return;const d=drawing;ctxo.clearRect(0,0,W,H);if(!d||d.e)return;const p=d.p,n=p.length-1;if(n<1)return;
+  const pts=[n===1?p[0]:MP(p[n-1],p[n]),p[n]];
+  try{const pr=e&&e.getPredictedEvents?e.getPredictedEvents():[];for(const ev of pr.slice(0,3))pts.push([(ev.clientX-d.r.left)/W,(ev.clientY-d.r.top)/W,p[n][2]])}catch(_){}
+  ctxo.save();styleCtx(ctxo,d);ctxo.lineWidth=wid(d,p[n][2],W);ctxo.beginPath();ctxo.moveTo(pts[0][0]*W,pts[0][1]*W);for(let i=1;i<pts.length;i++)ctxo.lineTo(pts[i][0]*W,pts[i][1]*W);ctxo.stroke();ctxo.restore()}
 function setupCanvas(){
-  cv=$('#cv');try{ctx=cv.getContext('2d',{desynchronized:true})}catch(_){ctx=null}if(!ctx)ctx=cv.getContext('2d');
+  cv=$('#cv');cvo=$('#cvo');try{ctx=cv.getContext('2d',{desynchronized:true})}catch(_){ctx=null}if(!ctx)ctx=cv.getContext('2d');ctxo=cvo?cvo.getContext('2d'):null;
+  cv.classList.toggle('penonly',!!S.penOnly);
   if(ro)ro.disconnect();ro=new ResizeObserver(()=>{const pp=$('#paper');if(pp&&Math.abs(pp.clientWidth-W)>1)size()});ro.observe($('#paper'));size();
   const box=$('#paper');box.addEventListener('contextmenu',e=>e.preventDefault());box.addEventListener('selectstart',e=>e.preventDefault());
+  /* iPad / Apple Pencil: block scrolling, loupe and selection for the pencil (touchType "stylus"); fingers scroll natively in pen-only mode; while a stroke is in progress every touch (the palm) is blocked */
+  const tblock=e=>{let stylus=false;for(const t of e.changedTouches)if(t.touchType==='stylus')stylus=true;if(stylus||drawing||!S.penOnly||Date.now()-lastPen<350)e.preventDefault()};
+  cv.addEventListener('touchstart',tblock,{passive:false});cv.addEventListener('touchmove',tblock,{passive:false});
   cv.addEventListener('pointerdown',e=>{
-    if(e.pointerType==='pen'&&!S.penSeen){S.penSeen=true;S.penOnly=true;renderTools()}
-    if(S.penOnly&&e.pointerType==='touch'){scrollY0=e.clientY;return}
+    if(e.pointerType==='pen'){lastPen=Date.now();if(!S.penSeen){S.penSeen=true;S.penOnly=true;cv.classList.add('penonly');renderTools()}}
+    if(e.pointerType==='touch'&&(S.penOnly||drawing))return;
+    if(drawing)return;
     e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}
     document.body.classList.add('inking');const sel=window.getSelection&&window.getSelection();if(sel&&sel.removeAllRanges)sel.removeAllRanges();
-    const r=cv.getBoundingClientRect();drawing={c:S.color,w:S.width,e:S.tool==='eraser'||penErase(e),p:[[(e.clientX-r.left)/W,(e.clientY-r.top)/W,prs(e)]],r};
+    const r=cv.getBoundingClientRect();drawing={id:e.pointerId,c:S.color,w:S.width,e:S.tool==='eraser'||penErase(e),p:[[(e.clientX-r.left)/W,(e.clientY-r.top)/W,prs(e)]],r};
     ctx.save();styleCtx(ctx,drawing);dot(ctx,drawing,W);ctx.restore()},{passive:false});
   cv.addEventListener('pointermove',e=>{
-    if(scrollY0!==null&&e.pointerType==='touch'){const dy=scrollY0-e.clientY;scrollY0=e.clientY;(document.scrollingElement||document.documentElement).scrollBy(0,dy);return}
-    if(!drawing)return;e.preventDefault();const r=drawing.r;const evs=(e.getCoalescedEvents&&e.getCoalescedEvents())||[];
+    if(!drawing||e.pointerId!==drawing.id)return;e.preventDefault();if(e.pointerType==='pen')lastPen=Date.now();const r=drawing.r;const evs=(e.getCoalescedEvents&&e.getCoalescedEvents())||[];
     ctx.save();styleCtx(ctx,drawing);
-    for(const ev of (evs.length?evs:[e])){const x=(ev.clientX-r.left)/W,y=(ev.clientY-r.top)/W,last=drawing.p[drawing.p.length-1];if(Math.abs(x-last[0])+Math.abs(y-last[1])<0.0008)continue;drawing.p.push([x,y,prs(ev)]);const n=drawing.p.length-1;if(n>=2)seg(ctx,drawing,W,n-1)}
-    ctx.restore()},{passive:false});
-  const end=()=>{scrollY0=null;document.body.classList.remove('inking');if(!drawing)return;const st=drawing;drawing=null;delete st.r;ctx.save();styleCtx(ctx,st);tail(ctx,st,W);ctx.restore();st.p=st.p.map(q=>[+q[0].toFixed(4),+q[1].toFixed(4),+q[2].toFixed(2)]);cur().s.push(st);cur().r=[];saveDraft();if(S.needR){S.needR=0;render()}};
+    for(const ev of (evs.length?evs:[e])){const x=(ev.clientX-r.left)/W,y=(ev.clientY-r.top)/W,last=drawing.p[drawing.p.length-1];if(Math.abs(x-last[0])+Math.abs(y-last[1])<0.0006)continue;drawing.p.push([x,y,prs(ev)]);const n=drawing.p.length-1;if(n>=2)seg(ctx,drawing,W,n-1)}
+    ctx.restore();liveTail(e)},{passive:false});
+  const end=e=>{if(!drawing||(e&&e.pointerId!==drawing.id))return;if(e&&e.pointerType==='pen')lastPen=Date.now();document.body.classList.remove('inking');const st=drawing;drawing=null;delete st.r;delete st.id;if(ctxo)ctxo.clearRect(0,0,W,H);ctx.save();styleCtx(ctx,st);tail(ctx,st,W);ctx.restore();st.p=st.p.map(q=>[+q[0].toFixed(4),+q[1].toFixed(4),+q[2].toFixed(2)]);cur().s.push(st);cur().r=[];saveDraft();if(S.needR){S.needR=0;render()}};
   cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
   window.addEventListener('scroll',()=>{if(drawing)drawing.r=cv.getBoundingClientRect()},{passive:true});
 }
@@ -428,7 +440,7 @@ ${GROUP?'':`<h3>לוח הזמנים שלך</h3>
 <h3>כתיבה פורמלית – מה הבודק מחפש</h3>
 <ul class="plain"><li>״לכל״ → מתחילים ב״יהי x…״. ״קיים״ → מציגים עד מפורש ובודקים אותו.</li><li>שוויון קבוצות → שתי הכלות, או שרשרת ⟺ רק אם כל מעבר הפיך.</li><li>כל מעבר עם סיבה: ״מהגדרת…״, ״לפי ההנחה…״, ״מטרנזיטיביות…״.</li><li>אינדוקציה: P(n), בסיס, צעד, ״לפי ה.א.״ במקום שמשתמשים, משפט סיכום.</li><li>הפרכה: דוגמה קונקרטית + בדיקה ששני הצדדים באמת שונים.</li><li>למדא: לפני כל β – לבדוק שהארגומנט בתחום. לכידה? קודם α.</li><li>צ׳אטבוט: ״המעבר הראשון שאינו מוצדק הוא (k), כי…״ + דוגמה.</li></ul>
 <h3>איך לכתוב כאן</h3>
-<ul class="plain"><li>באייפד/טאבלט עם עט: ״עט בלבד״ נדלק לבד – האצבע גוללת, רק העט כותב.</li><li>מחק מהיר: שתי לחיצות מהירות על כפתור העט בסרגל (ושוב שתי לחיצות על ״מחק״ לחזור לעט), או הכפתור שעל העט / הצד האחורי של העט אם יש לו. במקלדת: E.</li><li>״דף גדול״ מסתיר את רשימת השאלות ונותן דף כתיבה רחב יותר.</li><li>מעדיף נייר? כותב על דף, ״צילום דף״, ומגיש.</li><li>הטיוטה והציונים נשמרים לבד בדפדפן הזה.</li><li>״בדיקה עצמית״: משווים לפתרון הרשמי ומסמנים לפי המחוון מה באמת כתוב אצלך – הציון והחוסרים נכנסים ל״נקודות חלשות״.</li></ul></section>`}
+<ul class="plain"><li>באייפד/טאבלט עם עט: ״עט בלבד״ נדלק לבד – האצבע גוללת, רק העט כותב.</li><li>מחק מהיר: שתי לחיצות מהירות על כפתור העט בסרגל (ושוב שתי לחיצות על ״מחק״ לחזור לעט), או הכפתור שעל העט / הצד האחורי של העט אם יש לו. במקלדת: E.</li><li>״דף גדול״ מסתיר את רשימת השאלות ונותן דף כתיבה רחב יותר.</li><li>באייפד עם Apple Pencil: כותבים בעיפרון, וגוללים באצבע על הדף. אפשר להניח את כף היד על המסך בזמן הכתיבה.</li><li>מעדיף נייר? כותב על דף, ״צילום דף״, ומגיש.</li><li>הטיוטה והציונים נשמרים לבד בדפדפן הזה.</li><li>״בדיקה עצמית״: משווים לפתרון הרשמי ומסמנים לפי המחוון מה באמת כתוב אצלך – הציון והחוסרים נכנסים ל״נקודות חלשות״.</li></ul></section>`}
 /* ---------- events ---------- */
 document.addEventListener('click',async e=>{
   const tb=e.target.closest('.tab');if(tb){S.view=tb.dataset.v;if(S.view[0]==='t'){S.topic=+S.view.slice(1);S.qid=Q.find(q=>q.t===S.topic).id}if(S.view==='exam'&&S.exam)S.qid='x-'+S.exam.ids[0];render();window.scrollTo(0,0);return}
@@ -442,7 +454,7 @@ document.addEventListener('click',async e=>{
   else if(a==='undo'){if(c.s.length){c.r.push(c.s.pop());redraw();saveDraft()}}
   else if(a==='redo'){if(c.r.length){c.s.push(c.r.pop());redraw();saveDraft()}}
   else if(a==='clear'){if(S.clr){c.s.push({clr:1});c.r=[];S.clr=0;redraw();saveDraft();renderTools()}else{S.clr=1;renderTools();setTimeout(()=>{S.clr=0;if($('#tb'))renderTools()},3000)}}
-  else if(a==='penonly'){S.penOnly=!S.penOnly;renderTools()}
+  else if(a==='penonly'){S.penOnly=!S.penOnly;const c=$('#cv');if(c)c.classList.toggle('penonly',S.penOnly);renderTools()}
   else if(a==='add'){const P=pg();P.list.push({s:[],r:[]});P.i=P.list.length-1;redraw();saveDraft();renderTools()}
   else if(a==='prev'||a==='next'){const P=pg();P.i=Math.max(0,Math.min(P.list.length-1,P.i+(a==='next'?1:-1)));redraw();renderTools()}
   else if(a==='upload'){$('#file').click()}
