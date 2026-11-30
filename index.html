@@ -360,7 +360,7 @@ function cur(){const P=pg();return P.list[P.i]}
 let saveT=0;function saveDraft(){clearTimeout(saveT);const k=S.qid,P=pg();saveT=setTimeout(()=>ls.set('bd1-d-'+k,P),400)}
 let PGS=[],W=0,H=0,drawing=null,ro=null,lastPen=0;
 const RATIO=1.41;
-const wid=(st,p,w)=>st.w*w/1000*(st.e?7:(.6+.8*(p??.5)));
+const wid=(st,p,w)=>st.ew?st.ew*w:st.w*w/1000*(st.e?7:(.6+.8*(p??.5)));
 const MP=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2];
 function styleCtx(c,st){c.globalCompositeOperation=st.e?'destination-out':'source-over';c.strokeStyle=st.c;c.fillStyle=st.c;c.lineCap='round';c.lineJoin='round'}
 function seg(c,st,w,i){const p=st.p;const s=i===1?p[0]:MP(p[i-1],p[i]),e=MP(p[i],p[i+1]);c.beginPath();c.lineWidth=wid(st,p[i][2],w);c.moveTo(s[0]*w,s[1]*w);c.quadraticCurveTo(p[i][0]*w,p[i][1]*w,e[0]*w,e[1]*w);c.stroke()}
@@ -399,6 +399,16 @@ function setupZoom(){const wrap=$('#pwrap');if(!wrap||wrap._z)return;wrap._z=1;
   for(const ev of ['gesturestart','gesturechange'])wrap.addEventListener(ev,e=>e.preventDefault());
   wrap.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();if(!G){gStart(e.clientX,e.clientY,1);G.w=1}G.s=clampZ(G.z0*G.s*Math.exp(-e.deltaY*.01))/G.z0;gApply();clearTimeout(G.t);G.t=setTimeout(gEnd,160)},{passive:false});
 }
+/* scribble to erase: back-and-forth scribbling on top of existing ink erases it */
+function revs(a,th){let n=0,dir=0,mx=a[0],mn=a[0],ext=a[0];for(const v of a){if(dir===0){mx=Math.max(mx,v);mn=Math.min(mn,v);if(v-mn>th){dir=1;ext=v}else if(mx-v>th){dir=-1;ext=v}}else if(dir>0){if(v>ext)ext=v;else if(ext-v>th){n++;dir=-1;ext=v}}else{if(v<ext)ext=v;else if(v-ext>th){n++;dir=1;ext=v}}}return n}
+function isScribble(st,list){const p=st.p;if(p.length<16)return false;
+  let x0=1,y0=9,x1=0,y1=0,len=0;for(let i=0;i<p.length;i++){const q=p[i];x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1]);if(i)len+=Math.hypot(q[0]-p[i-1][0],q[1]-p[i-1][1])}
+  const w=x1-x0,h=y1-y0;if(w+h<.012)return false;
+  const R=Math.max(revs(p.map(q=>q[0]),.006),revs(p.map(q=>q[1]),.006));
+  if(R<6||len<3*(w+h))return false;
+  const mx=w*.1,my=h*.1;let hit=0;
+  for(let j=list.length-1;j>=0;j--){const o=list[j];if(o.clr)break;if(o.e)continue;for(const q of o.p){if(q[0]>x0+mx&&q[0]<x1-mx&&q[1]>y0+my&&q[1]<y1-my){hit++;if(hit>=4)return true}}}
+  return false}
 function toast(t){let el=$('#toast');if(!el){el=document.createElement('div');el.id='toast';el.setAttribute('role','status');document.body.appendChild(el)}
   el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),900)}
 function setupPages(){
@@ -424,7 +434,7 @@ function setupPages(){
       U.ctx.save();styleCtx(U.ctx,drawing);
       for(const ev of (evs.length?evs:[e])){const x=(ev.clientX-r.left)/W,y=(ev.clientY-r.top)/W,last=drawing.p[drawing.p.length-1];if(Math.abs(x-last[0])+Math.abs(y-last[1])<0.0006)continue;drawing.p.push([x,y,prs(ev)]);const n=drawing.p.length-1;if(n>=2)seg(U.ctx,drawing,W,n-1)}
       U.ctx.restore();liveTail(e)},{passive:false});
-    const end=e=>{if(!drawing||(e&&e.pointerId!==drawing.id))return;if(e&&e.pointerType==='pen')lastPen=Date.now();document.body.classList.remove('inking');const st=drawing;drawing=null;const V=PGS[st.pi];delete st.r;delete st.id;const spi=st.pi;delete st.pi;const t0=st.t0,pt=st.pt;delete st.t0;delete st.pt;V.ctxo.clearRect(0,0,W,H);V.ctx.save();styleCtx(V.ctx,st);tail(V.ctx,st,W);V.ctx.restore();st.p=st.p.map(q=>[+q[0].toFixed(4),+q[1].toFixed(4),+q[2].toFixed(2)]);const P=pg();P.i=spi;P.list[spi].s.push(st);P.list[spi].r=[];saveDraft();if(S.needR){S.needR=0;render()}};
+    const end=e=>{if(!drawing||(e&&e.pointerId!==drawing.id))return;if(e&&e.pointerType==='pen')lastPen=Date.now();document.body.classList.remove('inking');const st=drawing;drawing=null;const V=PGS[st.pi];delete st.r;delete st.id;const spi=st.pi;delete st.pi;const t0=st.t0,pt=st.pt;delete st.t0;delete st.pt;V.ctxo.clearRect(0,0,W,H);V.ctx.save();styleCtx(V.ctx,st);tail(V.ctx,st,W);V.ctx.restore();st.p=st.p.map(q=>[+q[0].toFixed(4),+q[1].toFixed(4),+q[2].toFixed(2)]);const P=pg();P.i=spi;const scr=!st.e&&isScribble(st,P.list[spi].s);if(scr){st.e=true;st.ew=.02}P.list[spi].s.push(st);P.list[spi].r=[];if(scr){redrawPage(spi);toast('נמחק · ↶ מחזיר')}saveDraft();if(S.needR){S.needR=0;render()}};
     cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end)});
   sizePages();
 }
@@ -561,7 +571,7 @@ ${GROUP?'':`<h3>לוח הזמנים שלך</h3>
 <h3>כתיבה פורמלית – מה הבודק מחפש</h3>
 <ul class="plain"><li>״לכל״ → מתחילים ב״יהי x…״. ״קיים״ → מציגים עד מפורש ובודקים אותו.</li><li>שוויון קבוצות → שתי הכלות, או שרשרת ⟺ רק אם כל מעבר הפיך.</li><li>כל מעבר עם סיבה: ״מהגדרת…״, ״לפי ההנחה…״, ״מטרנזיטיביות…״.</li><li>אינדוקציה: P(n), בסיס, צעד, ״לפי ה.א.״ במקום שמשתמשים, משפט סיכום.</li><li>הפרכה: דוגמה קונקרטית + בדיקה ששני הצדדים באמת שונים.</li><li>למדא: לפני כל β – לבדוק שהארגומנט בתחום. לכידה? קודם α.</li><li>צ׳אטבוט: ״המעבר הראשון שאינו מוצדק הוא (k), כי…״ + דוגמה.</li></ul>
 <h3>איך לכתוב כאן</h3>
-<ul class="plain"><li>באייפד/טאבלט עם עט: ״רק עט״ נדלק לבד – האצבע גוללת, רק העט כותב.</li><li>מחק מהיר: הקשה קצרה עם שתי אצבעות על הדף מחליפה בין עט למחק (כמו הנקישה הכפולה של ה־Apple Pencil). גם לחיצה על כפתור המחק בסרגל עוברת למחק, ולחיצה נוספת חוזרת לעט. אפשר גם שתי לחיצות על כפתור העט הפעיל, או הכפתור שעל העט / הצד האחורי של העט אם יש לו. במקלדת: E.</li><li>הנקישה הכפולה על גוף ה־Apple Pencil עצמו עובדת רק באפליקציות מותקנות (כמו GoodNotes) ולא באתרים.</li><li>״דף גדול״ מסתיר את רשימת השאלות ונותן דף כתיבה רחב יותר.</li><li>באייפד עם Apple Pencil: כותבים בעיפרון, וגוללים באצבע על הדף. אפשר להניח את כף היד על המסך בזמן הכתיבה.</li><li>מעדיף נייר? כותב על דף, ״צילום דף״, ומגיש.</li><li>הטיוטה והציונים נשמרים לבד בדפדפן הזה.</li><li>״בדיקה עצמית״: משווים לפתרון הרשמי ומסמנים לפי המחוון מה באמת כתוב אצלך – הציון והחוסרים נכנסים ל״נקודות חלשות״.</li></ul></section>`}
+<ul class="plain"><li>באייפד/טאבלט עם עט: ״רק עט״ נדלק לבד – האצבע גוללת, רק העט כותב.</li><li>מחיקה בקשקוש: מקשקשים הלוך־חזור מעל מה שרוצים למחוק, בלי להרים את העט – וזה נמחק (כמו ב־GoodNotes). קשקוש על מקום ריק נשאר כדיו. ↶ מחזיר את מה שנמחק.</li><li>מחק מהיר: הקשה קצרה עם שתי אצבעות על הדף מחליפה בין עט למחק (כמו הנקישה הכפולה של ה־Apple Pencil). גם לחיצה על כפתור המחק בסרגל עוברת למחק, ולחיצה נוספת חוזרת לעט. אפשר גם שתי לחיצות על כפתור העט הפעיל, או הכפתור שעל העט / הצד האחורי של העט אם יש לו. במקלדת: E.</li><li>הנקישה הכפולה על גוף ה־Apple Pencil עצמו עובדת רק באפליקציות מותקנות (כמו GoodNotes) ולא באתרים.</li><li>״דף גדול״ מסתיר את רשימת השאלות ונותן דף כתיבה רחב יותר.</li><li>באייפד עם Apple Pencil: כותבים בעיפרון, וגוללים באצבע על הדף. אפשר להניח את כף היד על המסך בזמן הכתיבה.</li><li>מעדיף נייר? כותב על דף, ״צילום דף״, ומגיש.</li><li>הטיוטה והציונים נשמרים לבד בדפדפן הזה.</li><li>״בדיקה עצמית״: משווים לפתרון הרשמי ומסמנים לפי המחוון מה באמת כתוב אצלך – הציון והחוסרים נכנסים ל״נקודות חלשות״.</li></ul></section>`}
 /* ---------- events ---------- */
 function toolTap(a,c){const now=Date.now(),dbl=now-(S.lastTap||0)<500&&S.lastA===a+(c||'');
   if(a==='pen'){if(dbl&&S.tool==='pen'&&S.color===c){S.tool='eraser';S.lastTap=0;toast('מחק')}else{S.tool='pen';S.color=c;S.lastTap=now}}
