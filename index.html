@@ -385,14 +385,16 @@ function setZoom(z,ax,ay,tx,ty){const box=$('#pages'),wrap=$('#pwrap');if(!box)r
   if(Math.abs(z-S.zoom)>.004){S.zoom=z;ls.set('bd1-zoom',z);sizePages()}
   const r2=box.getBoundingClientRect(),W1=r2.width;wrap.scrollLeft+=(r2.left+px*W1)-tx;window.scrollBy(0,(r2.top+py*W1)-ty);renderTools()}
 function zoomBy(f){const wrap=$('#pwrap');if(!wrap)return;const r=wrap.getBoundingClientRect(),x=r.left+r.width/2,y=Math.min(Math.max(innerHeight*.6,r.top),r.bottom);setZoom(f?S.zoom*f:1,x,y,x,y)}
-function gStart(mx,my,dd){const box=$('#pages');if(!box)return;const r=box.getBoundingClientRect();G={x0:mx,y0:my,d0:dd,z0:S.zoom,s:1,x:mx,y:my};box.style.transformOrigin=(mx-r.left)+'px '+(my-r.top)+'px';box.style.willChange='transform'}
+function gStart(mx,my,dd){const box=$('#pages');if(!box)return;const r=box.getBoundingClientRect();G={x0:mx,y0:my,d0:dd,z0:S.zoom,s:1,x:mx,y:my,t0:Date.now(),dmax:0};box.style.transformOrigin=(mx-r.left)+'px '+(my-r.top)+'px';box.style.willChange='transform'}
 function gApply(){const box=$('#pages');if(box&&G)box.style.transform=`translate(${G.x-G.x0}px,${G.y-G.y0}px) scale(${G.s})`}
-function gEnd(){const box=$('#pages'),g=G;G=null;if(!box||!g)return;clearTimeout(g.t);box.style.transform='';box.style.willChange='';setZoom(g.z0*g.s,g.x0,g.y0,g.x,g.y)}
+function gEnd(){const box=$('#pages'),g=G;G=null;if(!box||!g)return;clearTimeout(g.t);box.style.transform='';box.style.willChange='';
+  if(!g.w&&Date.now()-g.t0<350&&g.dmax<12){S.tool=S.tool==='eraser'?'pen':'eraser';S.lastTap=0;renderTools();toast(S.tool==='eraser'?'מחק':'עט');return}
+  setZoom(g.z0*g.s,g.x0,g.y0,g.x,g.y)}
 function setupZoom(){const wrap=$('#pwrap');if(!wrap||wrap._z)return;wrap._z=1;
   const fing=e=>[...e.touches].filter(t=>t.touchType!=='stylus');
   const md=f=>[(f[0].clientX+f[1].clientX)/2,(f[0].clientY+f[1].clientY)/2,Math.hypot(f[0].clientX-f[1].clientX,f[0].clientY-f[1].clientY)||1];
   wrap.addEventListener('touchstart',e=>{const f=fing(e);if(f.length>=2&&!G){if(drawing&&drawing.pt==='touch')cancelStroke();const[m,n,dd]=md(f);gStart(m,n,dd);e.preventDefault()}},{passive:false});
-  wrap.addEventListener('touchmove',e=>{if(!G||G.w)return;const f=fing(e);if(f.length<2)return;if(e.cancelable)e.preventDefault();const[m,n,dd]=md(f);G.x=m;G.y=n;G.s=clampZ(G.z0*dd/G.d0)/G.z0;gApply()},{passive:false});
+  wrap.addEventListener('touchmove',e=>{if(!G||G.w)return;const f=fing(e);if(f.length<2)return;if(e.cancelable)e.preventDefault();const[m,n,dd]=md(f);G.x=m;G.y=n;G.dmax=Math.max(G.dmax,Math.abs(dd-G.d0),Math.hypot(m-G.x0,n-G.y0));G.s=clampZ(G.z0*dd/G.d0)/G.z0;gApply()},{passive:false});
   const te=e=>{if(G&&!G.w&&fing(e).length<2)gEnd()};wrap.addEventListener('touchend',te);wrap.addEventListener('touchcancel',te);
   for(const ev of ['gesturestart','gesturechange'])wrap.addEventListener(ev,e=>e.preventDefault());
   wrap.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();if(!G){gStart(e.clientX,e.clientY,1);G.w=1}G.s=clampZ(G.z0*G.s*Math.exp(-e.deltaY*.01))/G.z0;gApply();clearTimeout(G.t);G.t=setTimeout(gEnd,160)},{passive:false});
@@ -559,7 +561,7 @@ ${GROUP?'':`<h3>לוח הזמנים שלך</h3>
 <h3>כתיבה פורמלית – מה הבודק מחפש</h3>
 <ul class="plain"><li>״לכל״ → מתחילים ב״יהי x…״. ״קיים״ → מציגים עד מפורש ובודקים אותו.</li><li>שוויון קבוצות → שתי הכלות, או שרשרת ⟺ רק אם כל מעבר הפיך.</li><li>כל מעבר עם סיבה: ״מהגדרת…״, ״לפי ההנחה…״, ״מטרנזיטיביות…״.</li><li>אינדוקציה: P(n), בסיס, צעד, ״לפי ה.א.״ במקום שמשתמשים, משפט סיכום.</li><li>הפרכה: דוגמה קונקרטית + בדיקה ששני הצדדים באמת שונים.</li><li>למדא: לפני כל β – לבדוק שהארגומנט בתחום. לכידה? קודם α.</li><li>צ׳אטבוט: ״המעבר הראשון שאינו מוצדק הוא (k), כי…״ + דוגמה.</li></ul>
 <h3>איך לכתוב כאן</h3>
-<ul class="plain"><li>באייפד/טאבלט עם עט: ״רק עט״ נדלק לבד – האצבע גוללת, רק העט כותב.</li><li>מחק מהיר: לחיצה אחת על כפתור המחק בסרגל עוברת למחק, ולחיצה נוספת חוזרת לעט. אפשר גם שתי לחיצות על כפתור העט הפעיל, או הכפתור שעל העט / הצד האחורי של העט אם יש לו. במקלדת: E.</li><li>הנקישה הכפולה על גוף ה־Apple Pencil עצמו עובדת רק באפליקציות מותקנות (כמו GoodNotes) ולא באתרים.</li><li>״דף גדול״ מסתיר את רשימת השאלות ונותן דף כתיבה רחב יותר.</li><li>באייפד עם Apple Pencil: כותבים בעיפרון, וגוללים באצבע על הדף. אפשר להניח את כף היד על המסך בזמן הכתיבה.</li><li>מעדיף נייר? כותב על דף, ״צילום דף״, ומגיש.</li><li>הטיוטה והציונים נשמרים לבד בדפדפן הזה.</li><li>״בדיקה עצמית״: משווים לפתרון הרשמי ומסמנים לפי המחוון מה באמת כתוב אצלך – הציון והחוסרים נכנסים ל״נקודות חלשות״.</li></ul></section>`}
+<ul class="plain"><li>באייפד/טאבלט עם עט: ״רק עט״ נדלק לבד – האצבע גוללת, רק העט כותב.</li><li>מחק מהיר: הקשה קצרה עם שתי אצבעות על הדף מחליפה בין עט למחק (כמו הנקישה הכפולה של ה־Apple Pencil). גם לחיצה על כפתור המחק בסרגל עוברת למחק, ולחיצה נוספת חוזרת לעט. אפשר גם שתי לחיצות על כפתור העט הפעיל, או הכפתור שעל העט / הצד האחורי של העט אם יש לו. במקלדת: E.</li><li>הנקישה הכפולה על גוף ה־Apple Pencil עצמו עובדת רק באפליקציות מותקנות (כמו GoodNotes) ולא באתרים.</li><li>״דף גדול״ מסתיר את רשימת השאלות ונותן דף כתיבה רחב יותר.</li><li>באייפד עם Apple Pencil: כותבים בעיפרון, וגוללים באצבע על הדף. אפשר להניח את כף היד על המסך בזמן הכתיבה.</li><li>מעדיף נייר? כותב על דף, ״צילום דף״, ומגיש.</li><li>הטיוטה והציונים נשמרים לבד בדפדפן הזה.</li><li>״בדיקה עצמית״: משווים לפתרון הרשמי ומסמנים לפי המחוון מה באמת כתוב אצלך – הציון והחוסרים נכנסים ל״נקודות חלשות״.</li></ul></section>`}
 /* ---------- events ---------- */
 function toolTap(a,c){const now=Date.now(),dbl=now-(S.lastTap||0)<500&&S.lastA===a+(c||'');
   if(a==='pen'){if(dbl&&S.tool==='pen'&&S.color===c){S.tool='eraser';S.lastTap=0;toast('מחק')}else{S.tool='pen';S.color=c;S.lastTap=now}}
