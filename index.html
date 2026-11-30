@@ -135,6 +135,26 @@ body.nbv main{max-width:none;padding:0 0 40px;background:light-dark(#e9ecf1,#0b1
 .pv-grid{background-image:linear-gradient(to bottom,#c3d0ee 1px,transparent 1px),linear-gradient(to left,#c3d0ee 1px,transparent 1px);background-size:6px 6px}
 .pv-dots{background-image:radial-gradient(circle,#93a4cc .9px,transparent 1.2px);background-size:6px 6px}
 .tool.zl{min-width:56px;font:600 14px Assistant,sans-serif}
+.btn.chatb{background:light-dark(#eef2fc,#1b2340);border-color:light-dark(#b9c8f0,#33407a);color:light-dark(#1d3fb8,#9fb6ff);font-weight:700}
+.chat{position:fixed;top:0;bottom:0;left:0;width:min(440px,100vw);z-index:40;display:flex;flex-direction:column;background:var(--bg);border-inline-start:1px solid var(--line);box-shadow:4px 0 24px #0000002a}
+.chat[hidden]{display:none}
+.chead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);font-size:17px}
+.cact{display:flex;gap:6px}
+.cmsgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch}
+.cempty{color:var(--mut);font-size:15px;line-height:1.6;padding:6px 2px}
+.cm{max-width:92%;padding:9px 12px;border-radius:14px;white-space:pre-wrap;unicode-bidi:plaintext;text-align:start;line-height:1.6;font-size:16px;word-break:break-word}
+.cm.u{align-self:flex-start;background:light-dark(#1d3fb8,#3a5bd9);color:#fff;border-end-start-radius:4px}
+.cm.a{align-self:flex-end;background:light-dark(#f1f3f8,#1b2033);color:var(--ink);border-end-end-radius:4px}
+.cm.err{background:light-dark(#fde8e8,#4a1f2a);color:var(--red)}
+.cm.typing{opacity:.85}
+.cchips{display:flex;gap:6px;padding:6px 12px;overflow-x:auto;scrollbar-width:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 12px;font:600 14px Assistant,sans-serif;min-height:36px;cursor:pointer}
+.chip:disabled{opacity:.5}
+.cform{padding:8px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.cform textarea{width:100%;box-sizing:border-box;resize:none;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font:16px Assistant,sans-serif;background:var(--bg);color:var(--ink);unicode-bidi:plaintext}
+.crow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.catt{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mut)}
+.catt input{width:18px;height:18px}
 @media(pointer:coarse){#tb [data-a=zin],#tb [data-a=zout]{display:none}#tb .z100{display:none}}
 .dock .toolbar{gap:6px}.dock .tgroup{gap:3px;padding-inline-end:6px}.dock .tool{min-width:40px;min-height:40px;padding:0 6px}.dock .tool.zl{min-width:50px}.dock .tool.txt span{font-size:12px}
 @media(pointer:coarse){.dock .tool{min-width:44px;min-height:44px}}
@@ -219,6 +239,13 @@ details summary{cursor:pointer;color:var(--blue2);font-weight:600;min-height:32p
 <main id="main"></main>
 <footer class="foot">הוכן ע״י מוחמד זועבי · מתמטיקה בדידה 1, אוניברסיטת תל אביב</footer>
 <input type="file" id="file" accept="image/*" multiple hidden>
+<aside id="chat" class="chat" role="dialog" aria-labelledby="chatT" hidden>
+  <header class="chead"><b id="chatT">מתרגל לשאלה</b><span class="cact"><button class="tool sm" data-a="chatclear">שיחה חדשה</button><button class="tool sm" data-a="chatx" aria-label="סגור">✕</button></span></header>
+  <div class="cmsgs" id="cmsgs" aria-live="polite"></div>
+  <div class="cchips" id="cchips"></div>
+  <form id="cform" class="cform"><textarea id="cin" rows="2" placeholder="שאל כל דבר על השאלה – בעברית, בערבית או באנגלית" aria-label="שאלה למתרגל"></textarea>
+    <div class="crow"><label class="catt"><input type="checkbox" id="catt"> צרף את הדף שלי</label><button class="btn pri" type="submit" id="csend">שלח</button></div></form>
+</aside>
 <script>
 {
 const T=[
@@ -291,7 +318,7 @@ function render(){
     <div class="toolbar" id="tb"></div><div class="pmenu" id="pmenu" role="menu" aria-label="סוג דף" hidden></div>
     <article class="qcard"><div class="qhead"><h2>${ex?'שאלה '+(idx+1):'שאלה '+q.id} · ${mx(q.tt)}</h2><span class="qtags"><span class="tag ${q.k==='צ׳אטבוט'?'bot':''}">${esc(q.k)}</span><span class="tag">${ptsOf(key)} נק׳</span>${sc?`<span class="tag sc ${scls(S.fb[key]?S.fb[key].score/S.fb[key].max:best(q.id))}">${sc}</span>`:''}<span class="qmodes" role="group" aria-label="תצוגת השאלה">${[['full','רגיל'],['ghost','שקוף'],['min','למעלה']].map(([m,n])=>`<button class="tool sm" data-a="qm" data-m="${m}" aria-pressed="${S.qmode===m}">${n}</button>`).join('')}</span></span></div>
       <div class="qbody"><div class="qtext">${mx(q.q)}</div>
-      ${ex&&!S.exam.done?'':`<div class="qact"><button class="btn" data-a="hint">${S.showH[key]?'הסתר רמז':'רמז'}</button><button class="btn" data-a="sol">${S.showS[key]?'הסתר פתרון':S.showS[key+'?']?'בטוח? לחץ שוב':'הצג פתרון'}</button>${(q.d||[]).length?`<button class="btn" data-a="defs">${S.showD[key]?'הסתר הגדרות':'הגדרות לשאלה'}</button>`:''}</div>`}
+      ${ex&&!S.exam.done?'':`<div class="qact">${S.bot?'<button class="btn chatb" data-a="chat">💬 שאל את המתרגל</button>':''}<button class="btn" data-a="hint">${S.showH[key]?'הסתר רמז':'רמז'}</button><button class="btn" data-a="sol">${S.showS[key]?'הסתר פתרון':S.showS[key+'?']?'בטוח? לחץ שוב':'הצג פתרון'}</button>${(q.d||[]).length?`<button class="btn" data-a="defs">${S.showD[key]?'הסתר הגדרות':'הגדרות לשאלה'}</button>`:''}</div>`}
       ${S.showD[key]&&!(ex&&!S.exam.done)?`<div class="defs">${(q.d||[]).filter(d=>DEFS[d]).map(d=>`<p><b>${esc(DEFS[d][0])}:</b> ${ss(iso(esc(DEFS[d][1])))}</p>`).join('')}</div>`:''}
       ${S.showH[key]?`<div class="hint">${mx(q.h||'אין רמז לשאלה הזאת.')}</div>`:''}
       ${S.showS[key]?`<div class="sol">${ss(iso(esc(q.s)))}</div>`:''}</div>
@@ -304,6 +331,7 @@ function render(){
   <div id="fbx"></div></div></div>`;
   $('#qsel').addEventListener('change',e=>{S.qid=e.target.value;render();window.scrollTo(0,0)});
   renderTools();setupPages();renderUps();renderFB(key);
+  if(S.chatOpen&&ex&&!S.exam.done)S.chatOpen=false;renderChat();
 }
 function submitHTML(key,ex){
   const def=S.bot===false?'בגרסה הזאת בודקים לבד: כותבים, ואז ״בדיקה עצמית״ מול המחוון של הבודק.':'כתוב את הפתרון המלא בעט, כמו במבחן. אפשר גם להעלות צילום של דף.';
@@ -463,11 +491,7 @@ async function blobsFor(k){
 }
 function renderUps(){const u=S.up[S.qid]||[];$('#ups').innerHTML=u.map((f,i)=>`<div class="up"><img src="${f.url}" alt="צילום ${i+1}"><button data-a="rmup" data-i="${i}" aria-label="הסר">×</button></div>`).join('')}
 /* ---------- grading ---------- */
-function prompt(q,n,pts){
-return `אתה בודק תרגילים ובחנים בקורס ״מתמטיקה בדידה 1״ (0368-1118) באוניברסיטת תל אביב. קיבלת ${n} תמונות של פתרון בכתב יד של סטודנט לשאלה הבאה. בדוק בדיוק כמו בודק קפדן אבל הוגן בקורס.
-
-מוסכמות הקורס (לפיהן בודקים):
-- ℕ כולל 0. קבוצות מגדירים רק בקומפרהנסיה מוגבלת {x∈A | P(x)} או בהחלפה {F(x) | x∈A}; איחוד, חזקה ואיחוד מוכלל הם אקסיומות.
+const CONV=`- ℕ כולל 0. קבוצות מגדירים רק בקומפרהנסיה מוגבלת {x∈A | P(x)} או בהחלפה {F(x) | x∈A}; איחוד, חזקה ואיחוד מוכלל הם אקסיומות.
 - זוג סדור ⟨a,b⟩ ותכונת הזוג ⟨a,b⟩=⟨c,d⟩ ⟺ a=c∧b=d. במכפלה כל איבר הוא זוג.
 - R∘S: קודם S ואחר כך R. R^(0)=I_A, R^(n+1)=R^(n)∘R.
 - פונקציה = יחס מלא וחד-ערכי; f∈A→B. חח״ע ו״על B״ כמו בהרצאה; זיווג ⟺ הפיכה; f⁻¹[V] קבוצת מקורות.
@@ -476,7 +500,12 @@ return `אתה בודק תרגילים ובחנים בקורס ״מתמטיקה 
 - טענת ״לכל״ מתחילים ב״יהי״; טענת ״קיים״ מוכיחים בהצגת עד מפורש; שוויון קבוצות – הכלה דו-כיוונית, או שרשרת אם״ם רק כשכל מעבר באמת הפיך.
 - הוכח/הפרך: הפרכה דורשת דוגמה נגדית קונקרטית ובדיקה שלה.
 - שאלת צ׳אטבוט: צריך לציין את המעבר הראשון שאינו מוצדק ולנמק למה (עדיף עם דוגמה).
-- אין ״מעברי אינטואיציה״: כל מעבר צריך הצדקה (הגדרה, טענה, הנחה).
+- אין ״מעברי אינטואיציה״: כל מעבר צריך הצדקה (הגדרה, טענה, הנחה).`;
+function prompt(q,n,pts){
+return `אתה בודק תרגילים ובחנים בקורס ״מתמטיקה בדידה 1״ (0368-1118) באוניברסיטת תל אביב. קיבלת ${n} תמונות של פתרון בכתב יד של סטודנט לשאלה הבאה. בדוק בדיוק כמו בודק קפדן אבל הוגן בקורס.
+
+מוסכמות הקורס (לפיהן בודקים):
+${CONV}
 
 כך כותבים המרצה והמתרגלים בפתרונות הרשמיים (בדוק גם סגנון, לפי זה):
 ${STYLE.map(x=>'- '+x[0]+': '+x[1]).join('\n')}
@@ -504,6 +533,60 @@ ${q.r}${pts!==(q.pts||10)?`\n(המחוון כתוב מתוך ${q.pts||10}; הכ�
 {"transcription":"...","score":0,"max":${pts},"verdict":"משפט אחד","errors":[{"where":"...","quote":"...","problem":"...","deduct":0,"fix":"...","cat":"..."}],"formal":["הערה על כתיבה פורמלית"],"good":["מה היה טוב"],"corrected":"...","next":"טיפ אחד לפעם הבאה"}`;
 }
 function parseFB(t){const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw new Error('תשובה לא בפורמט');const o=JSON.parse(t.slice(a,b+1));o.score=Math.max(0,Math.min(+o.max||10,+o.score||0));o.max=+o.max||10;o.errors=Array.isArray(o.errors)?o.errors:[];o.formal=Array.isArray(o.formal)?o.formal:[];o.good=Array.isArray(o.good)?o.good:[];return o}
+/* ---------- per-question tutor chat (personal version only) ---------- */
+const CHIPS=[['רמז קטן','תן לי רמז קטן אחד בלבד, בלי לגלות את הפתרון.',0],['בדוק את הדף שלי','בדוק מה כתבתי עד עכשיו בדף: איפה הטעות הראשונה, למה, ואיך להמשיך משם. אל תכתוב את כל הפתרון.',1],['הסבר את המושגים','הסבר לי בפשטות את המושגים וההגדרות שהשאלה משתמשת בהם, עם דוגמה קטנה, ואז את הצורה הפורמלית.',0],['פתרון מלא','כתוב פתרון מלא ומסודר, בדיוק בסגנון שהצוות כותב בפתרונות הרשמיים.',0]];
+function chatOf(k){if(!S.chat)S.chat={};if(!S.chat[k])S.chat[k]=ls.get('bd1-chat-'+k,[]);return S.chat[k]}
+function chatCtx(k){const q=QM[baseId(k)],defs=(q.d||[]).filter(d=>DEFS[d]).map(d=>'- '+DEFS[d][0]+': '+DEFS[d][1]).join('\n');
+return `אתה מתרגל מצוין בקורס ״מתמטיקה בדידה 1״ (0368-1118) באוניברסיטת תל אביב, ואתה עוזר לסטודנט אחד בשאלה אחת. אתה שולט בחומר לעומק ומסביר בבהירות.
+
+מוסכמות הקורס:
+${CONV}
+
+כך כותבים המרצה והמתרגלים בפתרונות הרשמיים:
+${STYLE.map(x=>'- '+x[0]+': '+x[1]).join('\n')}
+
+נורמות ההורדה של הצוות:
+${NORMS.map(x=>'- '+x).join('\n')}
+${defs?`\nהגדרות מהקורס שהשאלה משתמשת בהן:\n${defs}\n`:''}
+השאלה (${ptsOf(k)} נקודות):
+${q.q.replace(/\$/g,'')}
+
+רמז של הצוות: ${q.h||'אין'}
+
+פתרון הצוות (בשבילך. אל תגלה אותו אלא אם הסטודנט מבקש פתרון):
+${q.s}
+
+מחוון:
+${q.r}
+
+איך לענות:
+1. ענה על השאלה הזאת ועל החומר שקשור אליה. אם הסטודנט שואל על משהו אחר לגמרי – החזר אותו בעדינות לשאלה.
+2. ענה בשפה שבה הסטודנט כתב (ערבית, עברית או אנגלית). הגדרות, טענות ופתרונות כתובים – בעברית ובסימונים של הקורס.
+3. ״רמז״ = רמז אחד קטן בלבד. ״איפה טעיתי״ / ״בדוק״ = הטעות הראשונה, למה היא טעות, ואיך להמשיך – בלי לכתוב את כל הפתרון. ״פתרון״ = פתרון מלא בדיוק בסגנון הצוות.
+4. אם צורפו תמונות – זה מה שהסטודנט כתב בכתב יד בדף. קרא בזהירות; מה שלא קריא – אמור שהוא לא קריא, אל תנחש.
+5. דייק: השתמש רק בהגדרות ובטענות של הקורס. אם משהו לא ודאי – אמור. כשמסבירים מושג: קודם אינטואיציה ודוגמה קטנה, אחר כך הניסוח הפורמלי.
+6. טקסט פשוט בלבד: בלי LaTeX ובלי Markdown (בלי ** ובלי #). סימנים ביוניקוד: ∀ ∃ ∈ ∉ ⊆ ⊊ ∪ ∩ ∖ ∅ ⟨ ⟩ × λ ∘ ⁻¹ ℕ 𝒫 ⟺ ⟹. פסקאות קצרות; רשימה עם ״-״ כשצריך. תשובות ממוקדות – לא ארוכות מהנדרש.`}
+function renderChat(){const box=$('#chat');if(!box)return;box.hidden=!S.chatOpen;document.body.classList.toggle('chatopen',!!S.chatOpen);if(!S.chatOpen)return;
+  const k=S.qid,q=QM[baseId(k)],ex=k.startsWith('x-'),h=chatOf(k);
+  $('#chatT').textContent='מתרגל · '+(ex?'שאלה מהבוחן':'שאלה '+q.id);
+  const m=$('#cmsgs');m.textContent='';
+  if(!h.length){const d=document.createElement('div');d.className='cempty';d.textContent='אני מכיר את השאלה, את ההגדרות של הקורס ואת הדרך שהצוות כותב. אפשר לבקש רמז, הסבר, בדיקה של מה שכתבת בדף, או פתרון מלא.';m.appendChild(d)}
+  h.forEach(x=>{const d=document.createElement('div');d.className='cm '+(x.r==='u'?'u':'a')+(x.err?' err':'');d.dir='auto';d.textContent=x.t+(x.img?'\n📎 צורף הדף ('+x.img+')':'');m.appendChild(d)});
+  if(S.chatBusy===k){const d=document.createElement('div');d.className='cm a typing';d.id='clive';d.dir='auto';d.textContent=S.chatLive||'חושב…';m.appendChild(d)}
+  $('#cchips').innerHTML=CHIPS.map((c,i)=>`<button class="chip" data-a="chip" data-i="${i}" ${S.chatBusy?'disabled':''}>${esc(c[0])}</button>`).join('');
+  $('#csend').disabled=!!S.chatBusy;m.scrollTop=m.scrollHeight}
+async function chatSend(text,attach){const k=S.qid,sample=await capS;text=String(text||'').trim();if(!text||S.chatBusy||!sample)return;
+  const h=chatOf(k);let imgs=[];
+  if(attach){try{let lim=null;try{lim=await sample.limits()}catch(e){}const mi=typeof lim?.images==='number'?lim.images:(lim&&lim.images===false?0:4);imgs=(await blobsFor(k)).slice(0,mi)}catch(e){imgs=[]}}
+  h.push({r:'u',t:text,img:imgs.length||0});S.chatBusy=k;S.chatLive='';renderChat();
+  const msgs=h.filter(x=>!x.err).map(x=>({role:x.r==='u'?'user':'assistant',content:x.t}));
+  msgs[0]={role:'user',content:chatCtx(k)+'\n\n— השיחה עם הסטודנט מתחילה כאן —\n\n'+msgs[0].content};
+  if(imgs.length)msgs[msgs.length-1].content+=`\n\n(צירפתי ${imgs.length} תמונות של מה שכתבתי בדף.)`;
+  else if(attach)msgs[msgs.length-1].content+='\n\n(ביקשתי לצרף את הדף, אבל הדף עדיין ריק.)';
+  try{const res=await sample(msgs,{modelTier:'complex',cache:false,images:imgs.length?imgs:undefined,onText:({text})=>{S.chatLive=text;const el=$('#clive');if(el&&S.chatBusy===k){el.textContent=text;const m=$('#cmsgs');m.scrollTop=m.scrollHeight}}});
+    h.push({r:'a',t:String(res.text||'').trim()||'(לא התקבלה תשובה)'})}
+  catch(e){h.push({r:'a',err:1,t:e&&e.code==='rate_limited'?'יותר מדי שאלות ברצף – חכה דקה ונסה שוב.':e&&e.code==='not_granted'?'לא אושרה הגישה. שלח שוב ואשר את הבקשה.':'משהו נכשל ('+((e&&e.message)||'שגיאה')+'). נסה שוב.'})}
+  S.chatBusy=null;S.chatLive='';ls.set('bd1-chat-'+k,h.filter(x=>!x.err).slice(-40));if(S.qid===k)renderChat()}
 async function gradeOne(k,pts){
   const q=QM[baseId(k)],sample=await capS;
   if(!sample){S.msg[k]='הבדיקה האוטומטית לא זמינה בגרסה הזאת.';return null}
@@ -604,6 +687,10 @@ document.addEventListener('click',async e=>{
   else if(a==='clear'){if(S.clr){c.s.push({clr:1});c.r=[];S.clr=0;redraw();saveDraft();renderTools()}else{S.clr=1;renderTools();setTimeout(()=>{S.clr=0;if($('#tb'))renderTools()},3000)}}
   else if(a==='penonly'){S.penOnly=!S.penOnly;PGS.forEach(u=>u.cv.classList.toggle('penonly',S.penOnly));renderTools()}
   else if(a==='add'){const P=pg();P.list.push({s:[],r:[]});P.i=P.list.length-1;saveDraft();setupPages();const last=PGS[PGS.length-1];if(last)last.el.scrollIntoView({behavior:'smooth',block:'start'})}
+  else if(a==='chat'){S.chatOpen=true;renderChat();setTimeout(()=>{const t=$('#cin');if(t&&matchMedia('(pointer:fine)').matches)t.focus()},50)}
+  else if(a==='chatx'){S.chatOpen=false;renderChat()}
+  else if(a==='chatclear'){if(!S.chatBusy){S.chat[S.qid]=[];ls.set('bd1-chat-'+S.qid,[]);renderChat()}}
+  else if(a==='chip'){const c=CHIPS[+b.dataset.i];if(c)chatSend(c[1],c[2]||$('#catt').checked)}
   else if(a==='pmenu'){S.pmenu=!S.pmenu;renderTools()}
   else if(a==='paper'){S.paper=b.dataset.p;ls.set('bd1-paper',S.paper);S.pmenu=false;const bx=$('#pages');if(bx)bx.className='pages paper-'+S.paper;renderTools()}
   else if(a==='zin'){zoomBy(1.25)}else if(a==='zout'){zoomBy(1/1.25)}else if(a==='z1'){zoomBy(0)}
@@ -624,8 +711,10 @@ document.addEventListener('click',async e=>{
   else if(a==='gradeexam'){gradeExam()}
 });
 document.addEventListener('change',e=>{const c=e.target.closest('[data-ck]');if(!c)return;const k=S.qid,set=S.chk[k]||(S.chk[k]=new Set());const i=+c.dataset.ck;c.checked?set.add(i):set.delete(i);const el=$('#ssc');if(el)el.textContent=fmt(selfScore(k))+'/'+ptsOf(k)});
+$('#cform').addEventListener('submit',e=>{e.preventDefault();const t=$('#cin');const v=t.value;if(!v.trim()||S.chatBusy)return;t.value='';chatSend(v,$('#catt').checked)});
+$('#cin').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#cform').requestSubmit()}});
 $('#file').addEventListener('change',e=>{const k=S.qid;const u=S.up[k]||(S.up[k]=[]);for(const f of e.target.files)u.push({file:f,url:URL.createObjectURL(f)});e.target.value='';renderUps()});
-document.addEventListener('keydown',e=>{if(!e.ctrlKey&&!e.metaKey&&(e.key==='e'||e.key==='ק')&&$('#pages')&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){S.tool=S.tool==='eraser'?'pen':'eraser';renderTools();return}if((e.ctrlKey||e.metaKey)&&e.key==='z'&&$('#cv')){e.preventDefault();const c=cur();if(e.shiftKey){if(c.r.length)c.s.push(c.r.pop())}else if(c.s.length)c.r.push(c.s.pop());redraw();saveDraft()}});
+document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||''))return;if(!e.ctrlKey&&!e.metaKey&&(e.key==='e'||e.key==='ק')&&$('#pages')&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){S.tool=S.tool==='eraser'?'pen':'eraser';renderTools();return}if((e.ctrlKey||e.metaKey)&&e.key==='z'&&$('#cv')){e.preventDefault();const c=cur();if(e.shiftKey){if(c.r.length)c.s.push(c.r.pop())}else if(c.s.length)c.r.push(c.s.pop());redraw();saveDraft()}});
 render();loadAttempts();
 }
 </script>
