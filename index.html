@@ -71,7 +71,7 @@ main{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 60px}
 .dot{width:16px;height:16px;border-radius:50%;display:inline-block}
 .sep{width:1px;height:28px;background:var(--line);margin:0 2px}
 .pager{margin-inline-start:auto;display:flex;gap:6px;align-items:center;font-size:14px;color:var(--mut)}
-#paper{position:relative;margin-top:10px;background-color:var(--paper);border:1px solid #c9d3ea;border-radius:4px;background-image:linear-gradient(to left,transparent calc(100% - 64px),#f2b8b8 calc(100% - 64px),#f2b8b8 calc(100% - 62px),transparent calc(100% - 62px)),repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--ln,34px) - 1px),#cfdcf5 calc(var(--ln,34px) - 1px),#cfdcf5 var(--ln,34px))}
+#paper{position:relative;margin-top:10px;background-color:var(--paper);border:1px solid #c9d3ea;border-radius:4px;background-image:linear-gradient(to left,transparent 62px,#f2b8b8 62px,#f2b8b8 64px,transparent 64px),repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--ln,34px) - 1px),#cfdcf5 calc(var(--ln,34px) - 1px),#cfdcf5 var(--ln,34px))}
 #cv{display:block;width:100%;touch-action:none;cursor:crosshair}
 #cv.penonly{touch-action:pan-y}
 #cvo{position:absolute;top:0;left:0;width:100%;pointer-events:none}
@@ -81,6 +81,44 @@ body.inking,body.inking *{-webkit-user-select:none!important;user-select:none!im
 .qnav .tool{min-width:36px;min-height:36px}
 .qnav .tool[disabled]{opacity:.35}
 .grid.big{grid-template-columns:minmax(0,1fr)}
+body.nbv .band{padding-top:10px}
+body.nbv .top h1{font-size:22px}
+body.nbv #sub,body.nbv .stats{display:none}
+body.nbv .tabs{margin-top:8px;flex-wrap:nowrap;overflow-x:auto}
+body.nbv .tab{padding:6px 12px;min-height:38px}
+body.nbv .tab small{display:none}
+body.nbv main{max-width:none;padding:0 0 40px;background:light-dark(#e9ecf1,#0b1020)}
+.nb{max-width:960px;margin:0 auto;padding:0 10px}
+.exbar{padding:10px 4px 0;margin:0}
+.dock{position:sticky;top:0;z-index:8;background:light-dark(#e9ecf1,#0b1020);padding:8px 10px 6px;margin:0 -10px}
+.qbar{display:flex;gap:8px;align-items:center}
+.qbar select{flex:1;min-width:0;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;padding:0 10px}
+.tool.nav span{font-size:14px}
+.dock .toolbar{position:static;margin-top:8px;border-radius:14px;box-shadow:0 1px 3px #0000001a;gap:10px}
+.tgroup{display:flex;gap:4px;align-items:center;padding-inline-end:10px;border-inline-end:1px solid var(--line)}
+.tgroup:last-child{border:0}
+.tool.pen .dot{width:20px;height:20px}
+.wd{display:inline-block;border-radius:50%;background:currentColor}
+.tool.txt{gap:4px}.tool.txt span{font-size:13px}
+.tool.sm{min-height:32px;min-width:0;padding:0 10px;font-size:13px}
+.dock .qcard{margin-top:8px;padding:12px 16px;max-height:34vh;overflow:auto;border-radius:14px;background:var(--bg)}
+.dock .qcard.min{max-height:none}
+.qcard.min .qbody{display:none}
+.qcard .qhead h2{font-size:clamp(17px,2.2vw,22px)}
+.qtags{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
+.tag.sc.ok{background:light-dark(#e3f5ea,#13301f);color:var(--green)}.tag.sc.mid{color:#c27c0e}.tag.sc.bad{background:light-dark(#fde8e8,#4a1f2a);color:var(--red)}
+.qcard .qtext{font-size:17px;margin-top:6px}
+.desk{padding-top:10px}
+.pages{display:flex;flex-direction:column;gap:18px}
+.page{position:relative;background-color:#fff;border-radius:3px;box-shadow:0 1px 2px #00000026,0 4px 14px #0000001a;background-image:linear-gradient(to left,transparent 62px,#f2b8b8 62px,#f2b8b8 64px,transparent 64px),repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--ln,34px) - 1px),#cfdcf5 calc(var(--ln,34px) - 1px),#cfdcf5 var(--ln,34px));-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.page .pc{display:block;width:100%;touch-action:none;cursor:crosshair;-webkit-tap-highlight-color:transparent}
+.page .pc.penonly{touch-action:pan-y}
+.page .po{position:absolute;top:0;left:0;width:100%;pointer-events:none}
+.pno{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);font-size:12px;color:#9aa3b8;pointer-events:none}
+.addpage{display:block;margin:16px auto 0;border:2px dashed light-dark(#b9c2d6,#3a4466);background:transparent;color:var(--mut);border-radius:12px;padding:14px 28px;font:600 16px Assistant,sans-serif;min-height:52px;cursor:pointer}
+.desk .submit,.desk .ups,.desk #fbx{padding:0 4px}
+.qcard .qact .btn{min-height:38px;padding:6px 14px;font-size:15px}
+@media(max-width:700px){.tool.nav span{display:none}.dock .toolbar{flex-wrap:nowrap;overflow-x:auto;padding:6px 8px;gap:6px;scrollbar-width:none}.dock .toolbar::-webkit-scrollbar{display:none}.tgroup{padding-inline-end:6px;flex:none}.dock .tool{min-width:40px;min-height:40px;padding:0 6px}.tool.pen .dot{width:18px;height:18px}.tool.txt span{display:none}.dock .qcard{max-height:24vh;padding:10px 12px}.qcard .qtext{font-size:16px}.qcard .qhead h2{font-size:16px}.qcard .qact .btn{min-height:34px;padding:4px 10px;font-size:14px}.page{background-image:linear-gradient(to left,transparent 30px,#f2b8b8 30px,#f2b8b8 31px,transparent 31px),repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--ln,34px) - 1px),#cfdcf5 calc(var(--ln,34px) - 1px),#cfdcf5 var(--ln,34px))}}
 .grid.big .list{display:none}
 main.bigm{max-width:1500px}
 .ups{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
@@ -180,7 +218,7 @@ const isoP=t=>{if(!/[A-Za-z0-9∅𝒫ℕℝℤ𝓕⟨⟩∀∃λ∘⊆⊇∈∉�
 const iso=h=>h.replace(/[^֐-׿\n]+/g,r=>r.split(/([.,:]\s+)/).map((x,i)=>i%2?x:isoP(x)).join(''));
 const mx=s=>esc(s).replace(/\$([^$]+)\$/g,(_,m)=>'<span class="m" dir="ltr">'+ss(m)+'</span>').replace(/\n/g,'<br>');
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const S={view:'t1',topic:1,qid:'1.1',pages:{},up:{},att:ls.get('bd1-att',[]),penOnly:false,penSeen:false,tool:'pen',color:'#1d3fb8',width:2.4,exam:ls.get('bd1-exam',null),fb:{},showH:{},showS:{},showD:{},busy:false,msg:{},big:ls.get('bd1-big',false),lastTap:0,bot:undefined,selfOpen:{},chk:{}};
+const S={view:'t1',topic:1,qid:'1.1',pages:{},up:{},att:ls.get('bd1-att',[]),penOnly:false,penSeen:false,tool:'pen',color:'#1d3fb8',width:ls.get('bd1-w',2.6),qmin:ls.get('bd1-qmin',false),exam:ls.get('bd1-exam',null),fb:{},showH:{},showS:{},showD:{},busy:false,msg:{},big:ls.get('bd1-big',false),lastTap:0,bot:undefined,selfOpen:{},chk:{}};
 const capS=Promise.resolve(null),capD=Promise.resolve(null);
 capS.then(x=>{S.bot=!!x;if(!S.bot){const sb=$('#sub');if(sb)sb.textContent='כותבים בעט על הדף, ובודקים מול המחוון של הבודק'}if(drawing)S.needR=1;else render()});
 const baseId=k=>k.replace(/^x-/,'');
@@ -201,30 +239,41 @@ function renderTabs(){
   $('#tabs').innerHTML=tabs.map(t=>`<button class="tab" role="tab" data-v="${t.v}" aria-selected="${S.view===t.v}">${esc(t.a)}<small>${esc(t.b)}</small></button>`).join('');
 }
 function listIds(){return S.view==='exam'?(S.exam?S.exam.ids.map(i=>'x-'+i):[]):Q.filter(q=>q.t===S.topic).map(q=>q.id)}
+function plain(t){return String(t||'').replace(/\$/g,'').replace(/\^\{([^}]*)\}/g,'^$1').replace(/_\{([^}]*)\}/g,'_$1')}
 function render(){
   renderTabs();renderStats();
+  const nbv=!['weak','how','style'].includes(S.view)&&!(S.view==='exam'&&!S.exam);document.body.classList.toggle('nbv',nbv);
   if(S.view==='weak')return renderWeak();
   if(S.view==='how')return renderHow();
   if(S.view==='style')return renderStyle();
   if(S.view==='exam'&&!S.exam)return renderExamStart();
   const ids=listIds();if(!ids.includes(S.qid))S.qid=ids[0];
-  const key=S.qid,q=QM[baseId(key)],ex=key.startsWith('x-');
-  const list=ids.map((k,i)=>{const qq=QM[baseId(k)],r=ex?null:best(qq.id),f=S.fb[k];const sc=f?Math.round(f.score)+'/'+f.max:r===null?'—':Math.round(r*(qq.pts||10))+'/'+(qq.pts||10);return `<button class="qi" data-q="${k}" aria-current="${k===key}"><span class="n">${ex?'ש׳ '+(i+1):qq.id}</span><span class="tt">${mx(qq.tt)}<br><small style="color:var(--mut)">${esc(qq.k)}</small></span><span class="sc ${f?scls(f.score/f.max):scls(r)}">${sc}</span></button>`}).join('');
-  const examBar=ex?`<div class="submit" style="margin:0 0 12px">${S.exam.done?`<b>${esc(S.exam.name||'בוחן')}: ${examTotal()}/${examMax()}</b> <button class="btn" data-a="newexam">לרשימת הבחנים</button>`:(S.bot?`<button class="btn red" data-a="gradeexam" ${S.busy?'disabled':''}>סיימתי – הגש את כל הבוחן</button><span class="status">${esc(S.exam.name||'')} · בלי רמזים, הגדרות ופתרונות עד ההגשה.</span>`:`<button class="btn red" data-a="endexam">סיימתי – סיים את הבוחן</button><span class="status">${esc(S.exam.name||'')} · אחרי הסיום בודקים כל שאלה מול המחוון.</span>`)}</div>`:'';
-  $('#main').classList.toggle('bigm',!!S.big);$('#main').innerHTML=`<div class="grid${S.big?' big':''}"><div class="list">${list}</div><section>${examBar}
-  <article class="qcard"><div class="qhead"><h2>${ex?'שאלה '+(ids.indexOf(key)+1):'שאלה '+q.id} · ${mx(q.tt)}</h2><span class="qnav"><button class="tool" data-a="qprev" aria-label="שאלה קודמת" ${ids.indexOf(key)<=0?'disabled':''}>›</button><span class="tag ${q.k==='צ׳אטבוט'?'bot':''}">${esc(q.k)}</span> <span class="tag">${ptsOf(key)} נק׳</span><button class="tool" data-a="qnext" aria-label="שאלה הבאה" ${ids.indexOf(key)>=ids.length-1?'disabled':''}>‹</button></span></div>
-  <div class="qtext">${mx(q.q)}</div>
-  ${ex&&!S.exam.done?'':`<div class="qact"><button class="btn" data-a="hint">${S.showH[key]?'הסתר רמז':'רמז'}</button><button class="btn" data-a="sol">${S.showS[key]?'הסתר פתרון':S.showS[key+'?']?'בטוח? לחץ שוב':'הצג פתרון'}</button>${(q.d||[]).length?`<button class="btn" data-a="defs">${S.showD[key]?'הסתר הגדרות':'הגדרות לשאלה'}</button>`:''}</div>`}
-  ${S.showD[key]&&!(ex&&!S.exam.done)?`<div class="defs">${(q.d||[]).filter(d=>DEFS[d]).map(d=>`<p><b>${esc(DEFS[d][0])}:</b> ${ss(iso(esc(DEFS[d][1])))}</p>`).join('')}</div>`:''}
-  ${S.showH[key]?`<div class="hint">${mx(q.h||'אין רמז לשאלה הזאת.')}</div>`:''}
-  ${S.showS[key]?`<div class="sol">${ss(iso(esc(q.s)))}</div>`:''}
-  </article>
-  <div class="toolbar" id="tb"></div>
-  <div id="paper"><canvas id="cv" aria-label="דף כתיבה"></canvas><canvas id="cvo" aria-hidden="true"></canvas></div>
+  const key=S.qid,q=QM[baseId(key)],ex=key.startsWith('x-'),idx=ids.indexOf(key);
+  const scoreOf=k=>{const qq=QM[baseId(k)],f=S.fb[k];if(f)return fmt(f.score)+'/'+f.max;if(k.startsWith('x-'))return '';const r=best(qq.id);return r===null?'':Math.round(r*(qq.pts||10))+'/'+(qq.pts||10)};
+  const opts=ids.map((k,i)=>{const qq=QM[baseId(k)],sc=scoreOf(k);return `<option value="${k}" ${k===key?'selected':''}>${ex?'שאלה '+(i+1):qq.id} – ${esc(plain(qq.tt))}${sc?' · '+sc:''}</option>`}).join('');
+  const examBar=ex?`<div class="submit exbar">${S.exam.done?`<b>${esc(S.exam.name||'בוחן')}: ${examTotal()}/${examMax()}</b> <button class="btn" data-a="newexam">לרשימת הבחנים</button>`:(S.bot?`<button class="btn red" data-a="gradeexam" ${S.busy?'disabled':''}>סיימתי – הגש את כל הבוחן</button><span class="status">${esc(S.exam.name||'')} · בלי רמזים, הגדרות ופתרונות עד ההגשה.</span>`:`<button class="btn red" data-a="endexam">סיימתי – סיים את הבוחן</button><span class="status">${esc(S.exam.name||'')} · אחרי הסיום בודקים כל שאלה מול המחוון.</span>`)}</div>`:'';
+  const sc=scoreOf(key);
+  $('#main').innerHTML=`<div class="nb">${examBar}
+  <div class="dock" id="dock">
+    <div class="qbar"><button class="tool nav" data-a="qprev" ${idx<=0?'disabled':''} aria-label="שאלה קודמת">› <span>הקודמת</span></button>
+      <select id="qsel" aria-label="בחר שאלה">${opts}</select>
+      <button class="tool nav" data-a="qnext" ${idx>=ids.length-1?'disabled':''} aria-label="שאלה הבאה"><span>הבאה</span> ‹</button></div>
+    <div class="toolbar" id="tb"></div>
+    <article class="qcard ${S.qmin?'min':''}"><div class="qhead"><h2>${ex?'שאלה '+(idx+1):'שאלה '+q.id} · ${mx(q.tt)}</h2><span class="qtags"><span class="tag ${q.k==='צ׳אטבוט'?'bot':''}">${esc(q.k)}</span><span class="tag">${ptsOf(key)} נק׳</span>${sc?`<span class="tag sc ${scls(S.fb[key]?S.fb[key].score/S.fb[key].max:best(q.id))}">${sc}</span>`:''}<button class="tool sm" data-a="qmin" aria-expanded="${!S.qmin}">${S.qmin?'הצג שאלה':'הקטן'}</button></span></div>
+      <div class="qbody"><div class="qtext">${mx(q.q)}</div>
+      ${ex&&!S.exam.done?'':`<div class="qact"><button class="btn" data-a="hint">${S.showH[key]?'הסתר רמז':'רמז'}</button><button class="btn" data-a="sol">${S.showS[key]?'הסתר פתרון':S.showS[key+'?']?'בטוח? לחץ שוב':'הצג פתרון'}</button>${(q.d||[]).length?`<button class="btn" data-a="defs">${S.showD[key]?'הסתר הגדרות':'הגדרות לשאלה'}</button>`:''}</div>`}
+      ${S.showD[key]&&!(ex&&!S.exam.done)?`<div class="defs">${(q.d||[]).filter(d=>DEFS[d]).map(d=>`<p><b>${esc(DEFS[d][0])}:</b> ${ss(iso(esc(DEFS[d][1])))}</p>`).join('')}</div>`:''}
+      ${S.showH[key]?`<div class="hint">${mx(q.h||'אין רמז לשאלה הזאת.')}</div>`:''}
+      ${S.showS[key]?`<div class="sol">${ss(iso(esc(q.s)))}</div>`:''}</div>
+    </article>
+  </div>
+  <div class="desk"><div class="pages" id="pages"></div>
+  <button class="addpage" data-a="add">+ דף חדש</button>
   <div class="ups" id="ups"></div>
   <div class="submit">${submitHTML(key,ex)}</div>
-  <div id="fbx"></div></section></div>`;
-  renderTools();setupCanvas();renderUps();renderFB(key);
+  <div id="fbx"></div></div></div>`;
+  $('#qsel').addEventListener('change',e=>{S.qid=e.target.value;render();window.scrollTo(0,0)});
+  renderTools();setupPages();renderUps();renderFB(key);
 }
 function submitHTML(key,ex){
   const def=S.bot===false?'בגרסה הזאת בודקים לבד: כותבים, ואז ״בדיקה עצמית״ מול המחוון של הבודק.':'כתוב את הפתרון המלא בעט, כמו במבחן. אפשר גם להעלות צילום של דף.';
@@ -252,62 +301,74 @@ function saveSelf(k){
   const a={qid:q.id,t:q.t,score:fb.score,max:fb.max,ts:fb.at,ex:k.startsWith('x-'),self:true,verdict:fb.verdict,errs:errors.map(e=>({cat:e.cat,p:e.problem.slice(0,240),d:e.deduct}))};
   S.att.push(a);ls.set('bd1-att',S.att.slice(-400));saveAttempt(a);S.selfOpen[k]=0;
 }
+const ICON={
+ eraser:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M15.5 4.5l4 4L10 18H6l-2-2 11.5-11.5z"/><path d="M9 10.5l4.5 4.5"/><path d="M6 18h13"/></svg>',
+ undo:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 7l-4 4 4 4"/><path d="M5 11h9a5 5 0 010 10h-2"/></svg>',
+ redo:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M15 7l4 4-4 4"/><path d="M19 11h-9a5 5 0 000 10h2"/></svg>',
+ trash:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
+ cam:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+ pen:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg>'
+};
+const PENS=[['#1d3fb8','כחול'],['#16181d','שחור'],['#c81e1e','אדום'],['#157a3c','ירוק']];
+const WIDTHS=[[1.8,'דק'],[2.6,'בינוני'],[3.6,'עבה']];
 function renderTools(){
-  const P=pg(),pens=[['#1d3fb8','כחול'],['#16181d','שחור']];
-  $('#tb').innerHTML=pens.map(([c,n])=>`<button class="tool" data-a="pen" data-c="${c}" aria-pressed="${S.tool==='pen'&&S.color===c}" aria-label="עט ${n}"><span class="dot" style="background:${c}"></span></button>`).join('')+
-  `<button class="tool" data-a="w" aria-label="עובי">${S.width<2.5?'דק':'עבה'}</button><button class="tool" data-a="eraser" aria-pressed="${S.tool==='eraser'}">מחק</button><span class="sep"></span>
-  <button class="tool" data-a="undo" aria-label="בטל">↶</button><button class="tool" data-a="redo" aria-label="חזור">↷</button><button class="tool" data-a="clear">${S.clr?'בטוח?':'נקה דף'}</button><span class="sep"></span>
-  <button class="tool" data-a="penonly" aria-pressed="${S.penOnly}" title="אצבע גוללת, רק העט כותב">עט בלבד</button><button class="tool" data-a="big" aria-pressed="${S.big}">${S.big?'דף רגיל':'דף גדול'}</button><button class="tool" data-a="upload">צילום דף</button>
-  <span class="pager"><button class="tool" data-a="prev" aria-label="דף קודם">›</button><span>דף ${P.i+1}/${P.list.length}</span><button class="tool" data-a="next" aria-label="דף הבא">‹</button><button class="tool" data-a="add">+ דף</button></span>`;
+  const tb=$('#tb');if(!tb)return;
+  tb.innerHTML=`<div class="tgroup">${PENS.map(([c,n])=>`<button class="tool pen" data-a="pen" data-c="${c}" aria-pressed="${S.tool==='pen'&&S.color===c}" aria-label="עט ${n}"><span class="dot" style="background:${c}"></span></button>`).join('')}</div>
+  <div class="tgroup">${WIDTHS.map(([w,n])=>`<button class="tool" data-a="w" data-w="${w}" aria-pressed="${Math.abs(S.width-w)<.01}" aria-label="קו ${n}"><span class="wd" style="width:${Math.round(w*3)}px;height:${Math.round(w*3)}px"></span></button>`).join('')}</div>
+  <div class="tgroup"><button class="tool" data-a="eraser" aria-pressed="${S.tool==='eraser'}" aria-label="מחק">${ICON.eraser}</button><button class="tool" data-a="undo" aria-label="בטל">${ICON.undo}</button><button class="tool" data-a="redo" aria-label="חזור">${ICON.redo}</button><button class="tool" data-a="clear" aria-label="נקה את הדף">${S.clr?'בטוח?':ICON.trash}</button></div>
+  <div class="tgroup"><button class="tool txt" data-a="penonly" aria-pressed="${S.penOnly}" title="רק העט כותב; האצבע גוללת">${ICON.pen}<span>רק עט</span></button><button class="tool" data-a="upload" aria-label="צילום דף">${ICON.cam}</button></div>`;
 }
 /* ---------- canvas ---------- */
 function loadDraft(k){const d=ls.get('bd1-d-'+k,null);return d&&d.list&&d.list.length?d:{list:[{s:[],r:[]}],i:0}}
 function pg(){return S.pages[S.qid]||(S.pages[S.qid]=loadDraft(S.qid))}
 function cur(){const P=pg();return P.list[P.i]}
 let saveT=0;function saveDraft(){clearTimeout(saveT);const k=S.qid,P=pg();saveT=setTimeout(()=>ls.set('bd1-d-'+k,P),400)}
-let cv,ctx,cvo,ctxo,W=0,H=0,drawing=null,ro=null,lastPen=0;
-const RATIO=1.45;
+let PGS=[],W=0,H=0,drawing=null,ro=null,lastPen=0;
+const RATIO=1.41;
 const wid=(st,p,w)=>st.w*w/1000*(st.e?7:(.6+.8*(p??.5)));
 const MP=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2];
 function styleCtx(c,st){c.globalCompositeOperation=st.e?'destination-out':'source-over';c.strokeStyle=st.c;c.fillStyle=st.c;c.lineCap='round';c.lineJoin='round'}
-/* smoothed stroke: quadratic curves through midpoints; seg(i) for 1<=i<=n-1 ends at the midpoint of p[i],p[i+1] */
 function seg(c,st,w,i){const p=st.p;const s=i===1?p[0]:MP(p[i-1],p[i]),e=MP(p[i],p[i+1]);c.beginPath();c.lineWidth=wid(st,p[i][2],w);c.moveTo(s[0]*w,s[1]*w);c.quadraticCurveTo(p[i][0]*w,p[i][1]*w,e[0]*w,e[1]*w);c.stroke()}
 function tail(c,st,w){const p=st.p,n=p.length-1;if(n<1)return;const s=n===1?p[0]:MP(p[n-1],p[n]);c.beginPath();c.lineWidth=wid(st,p[n][2],w);c.moveTo(s[0]*w,s[1]*w);c.lineTo(p[n][0]*w,p[n][1]*w);c.stroke()}
 function dot(c,st,w){const q=st.p[0];c.beginPath();c.arc(q[0]*w,q[1]*w,wid(st,q[2],w)/2,0,7);c.fill()}
 function drawStroke(c,st,w){const p=st.p;if(!p||!p.length)return;c.save();styleCtx(c,st);if(p.length===1)dot(c,st,w);else{for(let i=1;i<p.length-1;i++)seg(c,st,w,i);tail(c,st,w)}c.restore()}
-function redraw(){if(!ctx)return;ctx.clearRect(0,0,W,H);for(const st of cur().s){if(st.clr){ctx.clearRect(0,0,W,H);continue}drawStroke(ctx,st,W)}}
-function size(){const box=$('#paper');if(!box)return;W=box.clientWidth;H=Math.round(W*RATIO);const d=window.devicePixelRatio||1;for(const c of [cv,cvo]){if(!c)continue;c.width=Math.round(W*d);c.height=Math.round(H*d);c.style.height=H+'px'}box.style.setProperty('--ln',Math.min(W/19,46).toFixed(2)+'px');ctx.setTransform(d,0,0,d,0,0);if(ctxo)ctxo.setTransform(d,0,0,d,0,0);redraw()}
+function redrawPage(i){const U=PGS[i],page=pg().list[i];if(!U||!page)return;U.ctx.clearRect(0,0,W,H);for(const st of page.s){if(st.clr){U.ctx.clearRect(0,0,W,H);continue}drawStroke(U.ctx,st,W)}}
+function redraw(){redrawPage(pg().i)}
+function sizePages(){const box=$('#pages');if(!box||!PGS.length)return;W=PGS[0].el.clientWidth;H=Math.round(W*RATIO);const d=window.devicePixelRatio||1;
+  PGS.forEach((U,i)=>{for(const c of [U.cv,U.cvo]){c.width=Math.round(W*d);c.height=Math.round(H*d);c.style.height=H+'px'}U.el.style.setProperty('--ln',Math.min(W/19,46).toFixed(2)+'px');U.ctx.setTransform(d,0,0,d,0,0);U.ctxo.setTransform(d,0,0,d,0,0);redrawPage(i)})}
 const prs=e=>e.pointerType==='pen'?(e.pressure||.5):.5;
 const penErase=e=>e.pointerType==='pen'&&(((e.buttons|0)&34)!==0||e.button===5||e.button===2);
-function liveTail(e){if(!ctxo)return;const d=drawing;ctxo.clearRect(0,0,W,H);if(!d||d.e)return;const p=d.p,n=p.length-1;if(n<1)return;
+function liveTail(e){const d=drawing;if(!d)return;const o=PGS[d.pi].ctxo;o.clearRect(0,0,W,H);if(d.e)return;const p=d.p,n=p.length-1;if(n<1)return;
   const pts=[n===1?p[0]:MP(p[n-1],p[n]),p[n]];
   try{const pr=e&&e.getPredictedEvents?e.getPredictedEvents():[];for(const ev of pr.slice(0,3))pts.push([(ev.clientX-d.r.left)/W,(ev.clientY-d.r.top)/W,p[n][2]])}catch(_){}
-  ctxo.save();styleCtx(ctxo,d);ctxo.lineWidth=wid(d,p[n][2],W);ctxo.beginPath();ctxo.moveTo(pts[0][0]*W,pts[0][1]*W);for(let i=1;i<pts.length;i++)ctxo.lineTo(pts[i][0]*W,pts[i][1]*W);ctxo.stroke();ctxo.restore()}
-function setupCanvas(){
-  cv=$('#cv');cvo=$('#cvo');try{ctx=cv.getContext('2d',{desynchronized:true})}catch(_){ctx=null}if(!ctx)ctx=cv.getContext('2d');ctxo=cvo?cvo.getContext('2d'):null;
-  cv.classList.toggle('penonly',!!S.penOnly);
-  if(ro)ro.disconnect();ro=new ResizeObserver(()=>{const pp=$('#paper');if(pp&&Math.abs(pp.clientWidth-W)>1)size()});ro.observe($('#paper'));size();
-  const box=$('#paper');box.addEventListener('contextmenu',e=>e.preventDefault());box.addEventListener('selectstart',e=>e.preventDefault());
-  /* iPad / Apple Pencil: block scrolling, loupe and selection for the pencil (touchType "stylus"); fingers scroll natively in pen-only mode; while a stroke is in progress every touch (the palm) is blocked */
-  const tblock=e=>{let stylus=false;for(const t of e.changedTouches)if(t.touchType==='stylus')stylus=true;if(stylus||drawing||!S.penOnly||Date.now()-lastPen<350)e.preventDefault()};
-  cv.addEventListener('touchstart',tblock,{passive:false});cv.addEventListener('touchmove',tblock,{passive:false});
-  cv.addEventListener('pointerdown',e=>{
-    if(e.pointerType==='pen'){lastPen=Date.now();if(!S.penSeen){S.penSeen=true;S.penOnly=true;cv.classList.add('penonly');renderTools()}}
-    if(e.pointerType==='touch'&&(S.penOnly||drawing))return;
-    if(drawing)return;
-    e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}
-    document.body.classList.add('inking');const sel=window.getSelection&&window.getSelection();if(sel&&sel.removeAllRanges)sel.removeAllRanges();
-    const r=cv.getBoundingClientRect();drawing={id:e.pointerId,c:S.color,w:S.width,e:S.tool==='eraser'||penErase(e),p:[[(e.clientX-r.left)/W,(e.clientY-r.top)/W,prs(e)]],r};
-    ctx.save();styleCtx(ctx,drawing);dot(ctx,drawing,W);ctx.restore()},{passive:false});
-  cv.addEventListener('pointermove',e=>{
-    if(!drawing||e.pointerId!==drawing.id)return;e.preventDefault();if(e.pointerType==='pen')lastPen=Date.now();const r=drawing.r;const evs=(e.getCoalescedEvents&&e.getCoalescedEvents())||[];
-    ctx.save();styleCtx(ctx,drawing);
-    for(const ev of (evs.length?evs:[e])){const x=(ev.clientX-r.left)/W,y=(ev.clientY-r.top)/W,last=drawing.p[drawing.p.length-1];if(Math.abs(x-last[0])+Math.abs(y-last[1])<0.0006)continue;drawing.p.push([x,y,prs(ev)]);const n=drawing.p.length-1;if(n>=2)seg(ctx,drawing,W,n-1)}
-    ctx.restore();liveTail(e)},{passive:false});
-  const end=e=>{if(!drawing||(e&&e.pointerId!==drawing.id))return;if(e&&e.pointerType==='pen')lastPen=Date.now();document.body.classList.remove('inking');const st=drawing;drawing=null;delete st.r;delete st.id;if(ctxo)ctxo.clearRect(0,0,W,H);ctx.save();styleCtx(ctx,st);tail(ctx,st,W);ctx.restore();st.p=st.p.map(q=>[+q[0].toFixed(4),+q[1].toFixed(4),+q[2].toFixed(2)]);cur().s.push(st);cur().r=[];saveDraft();if(S.needR){S.needR=0;render()}};
-  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
-  window.addEventListener('scroll',()=>{if(drawing)drawing.r=cv.getBoundingClientRect()},{passive:true});
+  o.save();styleCtx(o,d);o.lineWidth=wid(d,p[n][2],W);o.beginPath();o.moveTo(pts[0][0]*W,pts[0][1]*W);for(let i=1;i<pts.length;i++)o.lineTo(pts[i][0]*W,pts[i][1]*W);o.stroke();o.restore()}
+function setupPages(){
+  const box=$('#pages');if(!box)return;const P=pg();if(P.i>=P.list.length)P.i=P.list.length-1;
+  box.innerHTML=P.list.map((_,i)=>`<div class="page" data-i="${i}"><canvas class="pc" aria-label="דף כתיבה ${i+1}"></canvas><canvas class="po" aria-hidden="true"></canvas><span class="pno">${i+1}</span></div>`).join('');
+  PGS=[...box.querySelectorAll('.page')].map(el=>{const cv=el.querySelector('.pc'),cvo=el.querySelector('.po');let ctx=null;try{ctx=cv.getContext('2d',{desynchronized:true})}catch(_){}if(!ctx)ctx=cv.getContext('2d');return {el,cv,cvo,ctx,ctxo:cvo.getContext('2d')}});
+  if(ro)ro.disconnect();ro=new ResizeObserver(()=>{if(PGS[0]&&Math.abs(PGS[0].el.clientWidth-W)>1)sizePages()});ro.observe(box);
+  box.addEventListener('contextmenu',e=>e.preventDefault());box.addEventListener('selectstart',e=>e.preventDefault());
+  PGS.forEach((U,pi)=>{const cv=U.cv;cv.classList.toggle('penonly',!!S.penOnly);
+    const tblock=e=>{let stylus=false;for(const t of e.changedTouches)if(t.touchType==='stylus')stylus=true;if(stylus||drawing||!S.penOnly||Date.now()-lastPen<350)e.preventDefault()};
+    cv.addEventListener('touchstart',tblock,{passive:false});cv.addEventListener('touchmove',tblock,{passive:false});
+    cv.addEventListener('pointerdown',e=>{
+      if(e.pointerType==='pen'){lastPen=Date.now();if(!S.penSeen){S.penSeen=true;S.penOnly=true;PGS.forEach(u=>u.cv.classList.add('penonly'));renderTools()}}
+      if(e.pointerType==='touch'&&(S.penOnly||drawing))return;
+      if(drawing)return;
+      e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}
+      document.body.classList.add('inking');const sel=window.getSelection&&window.getSelection();if(sel&&sel.removeAllRanges)sel.removeAllRanges();
+      const P=pg();P.i=pi;const r=cv.getBoundingClientRect();drawing={pi,id:e.pointerId,c:S.color,w:S.width,e:S.tool==='eraser'||penErase(e),p:[[(e.clientX-r.left)/W,(e.clientY-r.top)/W,prs(e)]],r};
+      U.ctx.save();styleCtx(U.ctx,drawing);dot(U.ctx,drawing,W);U.ctx.restore()},{passive:false});
+    cv.addEventListener('pointermove',e=>{
+      if(!drawing||e.pointerId!==drawing.id||drawing.pi!==pi)return;e.preventDefault();if(e.pointerType==='pen')lastPen=Date.now();const r=drawing.r;const evs=(e.getCoalescedEvents&&e.getCoalescedEvents())||[];
+      U.ctx.save();styleCtx(U.ctx,drawing);
+      for(const ev of (evs.length?evs:[e])){const x=(ev.clientX-r.left)/W,y=(ev.clientY-r.top)/W,last=drawing.p[drawing.p.length-1];if(Math.abs(x-last[0])+Math.abs(y-last[1])<0.0006)continue;drawing.p.push([x,y,prs(ev)]);const n=drawing.p.length-1;if(n>=2)seg(U.ctx,drawing,W,n-1)}
+      U.ctx.restore();liveTail(e)},{passive:false});
+    const end=e=>{if(!drawing||(e&&e.pointerId!==drawing.id))return;if(e&&e.pointerType==='pen')lastPen=Date.now();document.body.classList.remove('inking');const st=drawing;drawing=null;const V=PGS[st.pi];delete st.r;delete st.id;const spi=st.pi;delete st.pi;V.ctxo.clearRect(0,0,W,H);V.ctx.save();styleCtx(V.ctx,st);tail(V.ctx,st,W);V.ctx.restore();st.p=st.p.map(q=>[+q[0].toFixed(4),+q[1].toFixed(4),+q[2].toFixed(2)]);const P=pg();P.i=spi;P.list[spi].s.push(st);P.list[spi].r=[];saveDraft();if(S.needR){S.needR=0;render()}};
+    cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end)});
+  sizePages();
 }
+window.addEventListener('scroll',()=>{if(drawing)drawing.r=PGS[drawing.pi].cv.getBoundingClientRect()},{passive:true});
 function hasInk(pgx){const s=pgx.s;let i=s.length-1;for(;i>=0;i--){if(s[i].clr)return false;if(!s[i].e)return true}return false}
 async function shrink(f){try{const bm=await createImageBitmap(f);const sc=Math.min(1,1600/Math.max(bm.width,bm.height));const oc=document.createElement('canvas');oc.width=Math.round(bm.width*sc);oc.height=Math.round(bm.height*sc);oc.getContext('2d').drawImage(bm,0,0,oc.width,oc.height);return await new Promise(r=>oc.toBlob(r,'image/jpeg',.85))}catch(e){return f}}
 async function blobsFor(k){
@@ -440,7 +501,7 @@ ${GROUP?'':`<h3>לוח הזמנים שלך</h3>
 <h3>כתיבה פורמלית – מה הבודק מחפש</h3>
 <ul class="plain"><li>״לכל״ → מתחילים ב״יהי x…״. ״קיים״ → מציגים עד מפורש ובודקים אותו.</li><li>שוויון קבוצות → שתי הכלות, או שרשרת ⟺ רק אם כל מעבר הפיך.</li><li>כל מעבר עם סיבה: ״מהגדרת…״, ״לפי ההנחה…״, ״מטרנזיטיביות…״.</li><li>אינדוקציה: P(n), בסיס, צעד, ״לפי ה.א.״ במקום שמשתמשים, משפט סיכום.</li><li>הפרכה: דוגמה קונקרטית + בדיקה ששני הצדדים באמת שונים.</li><li>למדא: לפני כל β – לבדוק שהארגומנט בתחום. לכידה? קודם α.</li><li>צ׳אטבוט: ״המעבר הראשון שאינו מוצדק הוא (k), כי…״ + דוגמה.</li></ul>
 <h3>איך לכתוב כאן</h3>
-<ul class="plain"><li>באייפד/טאבלט עם עט: ״עט בלבד״ נדלק לבד – האצבע גוללת, רק העט כותב.</li><li>מחק מהיר: שתי לחיצות מהירות על כפתור העט בסרגל (ושוב שתי לחיצות על ״מחק״ לחזור לעט), או הכפתור שעל העט / הצד האחורי של העט אם יש לו. במקלדת: E.</li><li>״דף גדול״ מסתיר את רשימת השאלות ונותן דף כתיבה רחב יותר.</li><li>באייפד עם Apple Pencil: כותבים בעיפרון, וגוללים באצבע על הדף. אפשר להניח את כף היד על המסך בזמן הכתיבה.</li><li>מעדיף נייר? כותב על דף, ״צילום דף״, ומגיש.</li><li>הטיוטה והציונים נשמרים לבד בדפדפן הזה.</li><li>״בדיקה עצמית״: משווים לפתרון הרשמי ומסמנים לפי המחוון מה באמת כתוב אצלך – הציון והחוסרים נכנסים ל״נקודות חלשות״.</li></ul></section>`}
+<ul class="plain"><li>באייפד/טאבלט עם עט: ״רק עט״ נדלק לבד – האצבע גוללת, רק העט כותב.</li><li>מחק מהיר: שתי לחיצות מהירות על כפתור העט בסרגל (ושוב שתי לחיצות על ״מחק״ לחזור לעט), או הכפתור שעל העט / הצד האחורי של העט אם יש לו. במקלדת: E.</li><li>״דף גדול״ מסתיר את רשימת השאלות ונותן דף כתיבה רחב יותר.</li><li>באייפד עם Apple Pencil: כותבים בעיפרון, וגוללים באצבע על הדף. אפשר להניח את כף היד על המסך בזמן הכתיבה.</li><li>מעדיף נייר? כותב על דף, ״צילום דף״, ומגיש.</li><li>הטיוטה והציונים נשמרים לבד בדפדפן הזה.</li><li>״בדיקה עצמית״: משווים לפתרון הרשמי ומסמנים לפי המחוון מה באמת כתוב אצלך – הציון והחוסרים נכנסים ל״נקודות חלשות״.</li></ul></section>`}
 /* ---------- events ---------- */
 document.addEventListener('click',async e=>{
   const tb=e.target.closest('.tab');if(tb){S.view=tb.dataset.v;if(S.view[0]==='t'){S.topic=+S.view.slice(1);S.qid=Q.find(q=>q.t===S.topic).id}if(S.view==='exam'&&S.exam)S.qid='x-'+S.exam.ids[0];render();window.scrollTo(0,0);return}
@@ -448,14 +509,15 @@ document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,k=S.qid,c=cur&&S.qid?cur():null;
   if(a==='pen'){const now=Date.now();if(S.tool==='pen'&&S.color===b.dataset.c&&now-S.lastTap<450){S.tool='eraser';S.lastTap=0}else{S.tool='pen';S.color=b.dataset.c;S.lastTap=now}renderTools()}
   else if(a==='eraser'){const now=Date.now();if(S.tool==='eraser'&&now-S.lastTap<450){S.tool='pen';S.lastTap=0}else{S.tool='eraser';S.lastTap=now}renderTools()}
-  else if(a==='qprev'||a==='qnext'){const ids=listIds(),i=ids.indexOf(k)+(a==='qnext'?1:-1);if(i>=0&&i<ids.length){S.qid=ids[i];render();const qc=document.querySelector('.qcard');if(qc)qc.scrollIntoView({block:'start'})}}
+  else if(a==='qprev'||a==='qnext'){const ids=listIds(),i=ids.indexOf(k)+(a==='qnext'?1:-1);if(i>=0&&i<ids.length){S.qid=ids[i];render();window.scrollTo(0,0)}}
   else if(a==='big'){S.big=!S.big;ls.set('bd1-big',S.big);render()}
-  else if(a==='w'){S.width=S.width<2.5?3.4:2.0;renderTools()}
+  else if(a==='w'){S.width=+b.dataset.w||2.6;ls.set('bd1-w',S.width);renderTools()}
   else if(a==='undo'){if(c.s.length){c.r.push(c.s.pop());redraw();saveDraft()}}
   else if(a==='redo'){if(c.r.length){c.s.push(c.r.pop());redraw();saveDraft()}}
   else if(a==='clear'){if(S.clr){c.s.push({clr:1});c.r=[];S.clr=0;redraw();saveDraft();renderTools()}else{S.clr=1;renderTools();setTimeout(()=>{S.clr=0;if($('#tb'))renderTools()},3000)}}
-  else if(a==='penonly'){S.penOnly=!S.penOnly;const c=$('#cv');if(c)c.classList.toggle('penonly',S.penOnly);renderTools()}
-  else if(a==='add'){const P=pg();P.list.push({s:[],r:[]});P.i=P.list.length-1;redraw();saveDraft();renderTools()}
+  else if(a==='penonly'){S.penOnly=!S.penOnly;PGS.forEach(u=>u.cv.classList.toggle('penonly',S.penOnly));renderTools()}
+  else if(a==='add'){const P=pg();P.list.push({s:[],r:[]});P.i=P.list.length-1;saveDraft();setupPages();const last=PGS[PGS.length-1];if(last)last.el.scrollIntoView({behavior:'smooth',block:'start'})}
+  else if(a==='qmin'){S.qmin=!S.qmin;ls.set('bd1-qmin',S.qmin);render()}
   else if(a==='prev'||a==='next'){const P=pg();P.i=Math.max(0,Math.min(P.list.length-1,P.i+(a==='next'?1:-1)));redraw();renderTools()}
   else if(a==='upload'){$('#file').click()}
   else if(a==='rmup'){const u=S.up[k]||[];const f=u.splice(+b.dataset.i,1)[0];if(f)URL.revokeObjectURL(f.url);renderUps()}
@@ -473,7 +535,7 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('change',e=>{const c=e.target.closest('[data-ck]');if(!c)return;const k=S.qid,set=S.chk[k]||(S.chk[k]=new Set());const i=+c.dataset.ck;c.checked?set.add(i):set.delete(i);const el=$('#ssc');if(el)el.textContent=fmt(selfScore(k))+'/'+ptsOf(k)});
 $('#file').addEventListener('change',e=>{const k=S.qid;const u=S.up[k]||(S.up[k]=[]);for(const f of e.target.files)u.push({file:f,url:URL.createObjectURL(f)});e.target.value='';renderUps()});
-document.addEventListener('keydown',e=>{if(!e.ctrlKey&&!e.metaKey&&(e.key==='e'||e.key==='ק')&&$('#cv')&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){S.tool=S.tool==='eraser'?'pen':'eraser';renderTools();return}if((e.ctrlKey||e.metaKey)&&e.key==='z'&&$('#cv')){e.preventDefault();const c=cur();if(e.shiftKey){if(c.r.length)c.s.push(c.r.pop())}else if(c.s.length)c.r.push(c.s.pop());redraw();saveDraft()}});
+document.addEventListener('keydown',e=>{if(!e.ctrlKey&&!e.metaKey&&(e.key==='e'||e.key==='ק')&&$('#pages')&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){S.tool=S.tool==='eraser'?'pen':'eraser';renderTools();return}if((e.ctrlKey||e.metaKey)&&e.key==='z'&&$('#cv')){e.preventDefault();const c=cur();if(e.shiftKey){if(c.r.length)c.s.push(c.r.pop())}else if(c.s.length)c.r.push(c.s.pop());redraw();saveDraft()}});
 render();loadAttempts();
 }
 </script>
